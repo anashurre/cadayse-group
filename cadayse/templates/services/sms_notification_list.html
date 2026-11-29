@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% block title %}
+SMS Notifications | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+SMS Notifications
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <!-- HEADER -->
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding-bottom:20px;
+        border-bottom:1px solid #E5E9EF;
+        margin-bottom:20px;
+    ">
+
+        <div>
+
+            <h2 style="
+                color:#142B4A;
+                margin:0;
+            ">
+                SMS Notifications
+            </h2>
+
+            <p style="
+                color:#7A8793;
+                font-size:12px;
+                margin-top:6px;
+            ">
+                Technician SMS notification history
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH & FILTER -->
+
+    <form method="get"
+          style="
+          display:flex;
+          gap:10px;
+          margin-bottom:20px;
+          ">
+
+        <input
+            type="text"
+            name="search"
+            value="{{ search }}"
+            placeholder="Search ticket, technician or phone..."
+            class="form-control"
+            style="flex:1;"
+        >
+
+
+        <select
+            name="status"
+            class="form-control"
+            style="max-width:180px;"
+        >
+
+            <option value="">
+                All Status
+            </option>
+
+            <option value="pending"
+                {% if status == "pending" %}selected{% endif %}>
+                Pending
+            </option>
+
+            <option value="sent"
+                {% if status == "sent" %}selected{% endif %}>
+                Sent
+            </option>
+
+            <option value="failed"
+                {% if status == "failed" %}selected{% endif %}>
+                Failed
+            </option>
+
+        </select>
+
+
+        <button
+            type="submit"
+            class="btn btn-gold">
+
+            Search
+
+        </button>
+
+
+        {% if search or status %}
+
+            <a href="{% url 'sms_notification_list' %}"
+               class="btn"
+               style="
+               background:#EEF1F4;
+               color:#142B4A;
+               text-decoration:none;
+               ">
+
+                Clear
+
+            </a>
+
+        {% endif %}
+
+    </form>
+
+
+    <!-- TABLE -->
+
+    <div style="overflow-x:auto;">
+
+        <table style="
+            width:100%;
+            border-collapse:collapse;
+        ">
+
+            <thead>
+
+                <tr style="
+                    background:#202A4A;
+                    color:white;
+                ">
+
+                    <th style="padding:13px 12px;text-align:left;font-size:11px;">
+                        TICKET
+                    </th>
+
+                    <th style="padding:13px 12px;text-align:left;font-size:11px;">
+                        TECHNICIAN
+                    </th>
+
+                    <th style="padding:13px 12px;text-align:left;font-size:11px;">
+                        PHONE
+                    </th>
+
+                    <th style="padding:13px 12px;text-align:left;font-size:11px;">
+                        MESSAGE
+                    </th>
+
+                    <th style="padding:13px 12px;text-align:left;font-size:11px;">
+                        STATUS
+                    </th>
+
+                    <th style="padding:13px 12px;text-align:left;font-size:11px;">
+                        DATE
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for sms in sms_notifications %}
+
+                    <tr style="
+                        border-bottom:1px solid #E5E9EF;
+                    ">
+
+
+                        <!-- TICKET -->
+
+                        <td style="padding:14px 12px;">
+
+                            <a href="{% url 'ticket_detail' sms.ticket.pk %}"
+                               style="
+                               color:#C4A52C;
+                               text-decoration:none;
+                               font-weight:800;
+                               font-size:12px;
+                               ">
+
+                                {{ sms.ticket.ticket_id }}
+
+                            </a>
+
+                        </td>
+
+
+                        <!-- TECHNICIAN -->
+
+                        <td style="padding:14px 12px;">
+
+                            {% if sms.technician %}
+
+                                <div style="
+                                    color:#142B4A;
+                                    font-weight:700;
+                                ">
+
+                                    {{ sms.technician.full_name }}
+
+                                </div>
+
+                                <div style="
+                                    color:#7A8793;
+                                    font-size:11px;
+                                    margin-top:4px;
+                                ">
+
+                                    {{ sms.technician.technician_id }}
+
+                                </div>
+
+                            {% else %}
+
+                                <span style="color:#A0A8B0;">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- PHONE -->
+
+                        <td style="
+                            padding:14px 12px;
+                            color:#315B7D;
+                            font-size:12px;
+                        ">
+
+                            {{ sms.phone_number }}
+
+                        </td>
+
+
+                        <!-- MESSAGE -->
+
+                        <td style="
+                            padding:14px 12px;
+                            max-width:350px;
+                        ">
+
+                            <div style="
+                                color:#526173;
+                                font-size:12px;
+                                line-height:1.5;
+                                white-space:pre-line;
+                            ">
+
+                                {{ sms.message }}
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td style="padding:14px 12px;">
+
+                            {% if sms.status == "pending" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#FFF3CD;
+                                      color:#856404;
+                                      ">
+
+                                    PENDING
+
+                                </span>
+
+                            {% elif sms.status == "sent" %}
+
+                                <span class="badge badge-green">
+
+                                    SENT
+
+                                </span>
+
+                            {% elif sms.status == "failed" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#FDECEC;
+                                      color:#A63D40;
+                                      ">
+
+                                    FAILED
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- DATE -->
+
+                        <td style="
+                            padding:14px 12px;
+                            color:#7A8793;
+                            font-size:11px;
+                            white-space:nowrap;
+                        ">
+
+                            {{ sms.created_at|date:"d M Y, h:i A" }}
+
+                        </td>
+
+                    </tr>
+
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6"
+                            style="
+                            padding:60px 20px;
+                            text-align:center;
+                            ">
+
+                            <div style="
+                                font-size:35px;
+                                margin-bottom:12px;
+                            ">
+                                📱
+                            </div>
+
+                            <div style="
+                                color:#142B4A;
+                                font-weight:700;
+                                font-size:14px;
+                            ">
+
+                                No SMS notifications found
+
+                            </div>
+
+                            <div style="
+                                color:#7A8793;
+                                font-size:12px;
+                                margin-top:5px;
+                            ">
+
+                                SMS notifications will appear here
+                                when technicians are assigned to tickets.
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div style="
+        margin-top:18px;
+        padding-top:15px;
+        border-top:1px solid #E5E9EF;
+        color:#7A8793;
+        font-size:11px;
+    ">
+
+        {{ sms_notifications|length }} notifications
+
+    </div>
+
+</div>
+
+{% endblock %}

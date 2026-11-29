@@ -1,0 +1,46 @@
+{% extends "reports/report_base.html" %}
+{% block title %}Service Ticket Report - Cadayse Group{% endblock %}
+{% block page_title %}Service Ticket Report{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:25px;"><h2 style="color:#142B4A;">Service Ticket Report</h2><p style="color:#7A8793;font-size:13px;">Ticket status, priority, technician and payment overview</p></div>
+
+<div class="report-grid">
+<div class="card" style="padding:18px;"><small>TOTAL</small><h2>{{ total_tickets }}</h2></div>
+<div class="card" style="padding:18px;"><small>COMPLETED</small><h2 style="color:#2E7D42;">{{ completed_tickets }}</h2></div>
+<div class="card" style="padding:18px;"><small>IN PROGRESS</small><h2>{{ in_progress_tickets }}</h2></div>
+<div class="card" style="padding:18px;"><small>CANCELLED</small><h2 style="color:#A63D40;">{{ cancelled_tickets }}</h2></div>
+<div class="card" style="padding:18px;"><small>EMERGENCY</small><h2 style="color:#A63D40;">{{ emergency_tickets }}</h2></div>
+<div class="card" style="padding:18px;"><small>HIGH PRIORITY</small><h2 style="color:#D4AF37;">{{ high_priority_tickets }}</h2></div>
+<div class="card" style="padding:18px;"><small>LABOR</small><h2>${{ total_labor }}</h2></div>
+<div class="card" style="padding:18px;"><small>TOTAL SERVICE VALUE</small><h2 style="color:#2E7D42;">${{ total_service_value }}</h2></div>
+</div>
+
+<div class="card" style="margin-bottom:20px;"><div style="padding:20px;"><form method="get"><div class="report-filter">
+<div class="form-group"><label>Search</label><input name="search" value="{{ search }}" class="form-control" placeholder="Ticket, customer, property or technician"></div>
+<div class="form-group"><label>Status</label><select name="status" class="form-control"><option value="">All</option>
+<option value="new" {% if status == "new" %}selected{% endif %}>New</option><option value="assigned" {% if status == "assigned" %}selected{% endif %}>Assigned</option><option value="scheduled" {% if status == "scheduled" %}selected{% endif %}>Scheduled</option><option value="in_progress" {% if status == "in_progress" %}selected{% endif %}>In Progress</option><option value="completed" {% if status == "completed" %}selected{% endif %}>Completed</option><option value="cancelled" {% if status == "cancelled" %}selected{% endif %}>Cancelled</option>
+</select></div>
+<div class="form-group"><label>Priority</label><select name="priority" class="form-control"><option value="">All</option><option value="low" {% if priority == "low" %}selected{% endif %}>Low</option><option value="normal" {% if priority == "normal" %}selected{% endif %}>Normal</option><option value="high" {% if priority == "high" %}selected{% endif %}>High</option><option value="emergency" {% if priority == "emergency" %}selected{% endif %}>Emergency</option></select></div>
+<div class="form-group"><label>Payment</label><select name="payment_status" class="form-control"><option value="">All</option><option value="unpaid" {% if payment_status == "unpaid" %}selected{% endif %}>Unpaid</option><option value="partial" {% if payment_status == "partial" %}selected{% endif %}>Partially Paid</option><option value="paid" {% if payment_status == "paid" %}selected{% endif %}>Paid</option></select></div>
+<button class="btn btn-gold">Filter</button><a href="{% url 'service_report' %}" class="btn" style="background:#EEF1F4;">Clear</a>
+</div></form></div></div>
+
+<div class="card"><div class="card-header"><h3>Service Tickets</h3></div><div class="table-container"><table>
+<thead><tr><th>ID</th><th>Customer</th><th>Property</th><th>Technician</th><th>Priority</th><th>Status</th><th>Payment</th><th>Labor</th><th>Materials</th><th>Total</th></tr></thead>
+<tbody>{% for t in tickets %}<tr>
+<td>{{ t.ticket_id }}</td><td>{{ t.customer.full_name }}</td><td>{{ t.property.property_name }}</td><td>{% if t.technician %}{{ t.technician.full_name }}{% else %}N/A{% endif %}</td>
+<td>{{ t.get_priority_display }}</td><td>{{ t.get_status_display }}</td><td>{{ t.get_payment_status_display }}</td>
+<td>${{ t.labor_fee }}</td><td>${{ t.materials_cost }}</td><td><strong>${{ t.total_cost }}</strong></td>
+</tr>{% empty %}<tr><td colspan="10" style="text-align:center;padding:40px;">No tickets found.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+
+<style>
+.report-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.report-filter{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto auto;gap:10px;align-items:end}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1100px){.report-grid{grid-template-columns:repeat(2,1fr)}.report-filter{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.report-grid{grid-template-columns:1fr}.report-filter{grid-template-columns:1fr}.report-filter .btn{width:100%}}
+</style>
+
+{% endblock %}

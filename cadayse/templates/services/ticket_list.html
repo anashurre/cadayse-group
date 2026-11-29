@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+
+{% block title %}
+Service Tickets | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Service Tickets
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <!-- HEADER -->
+
+    <div class="card-header">
+
+        <div>
+
+            <h3>Service Tickets</h3>
+
+            <p style="
+                font-size:12px;
+                color:#7A8793;
+                margin-top:4px;
+            ">
+                Maamul dhammaan codsiyada adeegga Cadayse
+            </p>
+
+        </div>
+
+
+        <a href="{% url 'ticket_create' %}"
+           class="btn btn-gold">
+
+            + Create Ticket
+
+        </a>
+
+    </div>
+
+
+    <!-- SEARCH & FILTER -->
+
+    <div style="padding:20px;">
+
+        <form method="get"
+              style="
+              display:grid;
+              grid-template-columns:2fr 1fr 1fr auto;
+              gap:10px;
+              margin-bottom:20px;
+              ">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="form-control"
+                placeholder="Search ticket, customer or property..."
+            >
+
+
+            <select
+                name="status"
+                class="form-control">
+
+                <option value="">
+                    All Status
+                </option>
+
+                <option value="new"
+                    {% if status == "new" %}selected{% endif %}>
+                    New
+                </option>
+
+                <option value="assigned"
+                    {% if status == "assigned" %}selected{% endif %}>
+                    Assigned
+                </option>
+
+                <option value="scheduled"
+                    {% if status == "scheduled" %}selected{% endif %}>
+                    Scheduled
+                </option>
+
+                <option value="in_progress"
+                    {% if status == "in_progress" %}selected{% endif %}>
+                    In Progress
+                </option>
+
+                <option value="completed"
+                    {% if status == "completed" %}selected{% endif %}>
+                    Completed
+                </option>
+
+                <option value="cancelled"
+                    {% if status == "cancelled" %}selected{% endif %}>
+                    Cancelled
+                </option>
+
+            </select>
+
+
+            <select
+                name="priority"
+                class="form-control">
+
+                <option value="">
+                    All Priority
+                </option>
+
+                <option value="low"
+                    {% if priority == "low" %}selected{% endif %}>
+                    Low
+                </option>
+
+                <option value="normal"
+                    {% if priority == "normal" %}selected{% endif %}>
+                    Normal
+                </option>
+
+                <option value="high"
+                    {% if priority == "high" %}selected{% endif %}>
+                    High
+                </option>
+
+                <option value="emergency"
+                    {% if priority == "emergency" %}selected{% endif %}>
+                    Emergency
+                </option>
+
+            </select>
+
+
+            <button
+                type="submit"
+                class="btn btn-gold">
+
+                Filter
+
+            </button>
+
+        </form>
+
+
+        <!-- TABLE -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Ticket</th>
+                        <th>Customer</th>
+                        <th>Property</th>
+                        <th>Service</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for ticket in tickets %}
+
+                    <tr>
+
+                        <!-- TICKET ID -->
+
+                        <td>
+
+                            <strong style="
+                                color:#D4AF37;
+                            ">
+
+                                {{ ticket.ticket_id }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- CUSTOMER -->
+
+                        <td>
+
+                            <strong style="
+                                color:#142B4A;
+                            ">
+
+                                {{ ticket.customer.full_name }}
+
+                            </strong>
+
+                            <div style="
+                                color:#7A8793;
+                                font-size:10px;
+                                margin-top:3px;
+                            ">
+
+                                {{ ticket.customer.phone }}
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- PROPERTY -->
+
+                        <td>
+
+                            {{ ticket.property.property_name }}
+
+                            <div style="
+                                color:#7A8793;
+                                font-size:10px;
+                                margin-top:3px;
+                            ">
+
+                                {{ ticket.property.area|default:"—" }}
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- SERVICE -->
+
+                        <td>
+
+                            {{ ticket.service_category.name }}
+
+                        </td>
+
+
+                        <!-- PRIORITY -->
+
+                        <td>
+
+                            {% if ticket.priority == "emergency" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#FDECEC;
+                                      color:#A63D40;
+                                      ">
+
+                                    EMERGENCY
+
+                                </span>
+
+                            {% elif ticket.priority == "high" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#FFF3CD;
+                                      color:#856404;
+                                      ">
+
+                                    HIGH
+
+                                </span>
+
+                            {% elif ticket.priority == "normal" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#E8F0F8;
+                                      color:#315B7D;
+                                      ">
+
+                                    NORMAL
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-gray">
+
+                                    LOW
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            {% if ticket.status == "completed" %}
+
+                                <span class="badge badge-green">
+                                    COMPLETED
+                                </span>
+
+                            {% elif ticket.status == "in_progress" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#E8F0F8;
+                                      color:#315B7D;
+                                      ">
+
+                                    IN PROGRESS
+
+                                </span>
+
+                            {% elif ticket.status == "cancelled" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#FDECEC;
+                                      color:#A63D40;
+                                      ">
+
+                                    CANCELLED
+
+                                </span>
+
+                            {% elif ticket.status == "assigned" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#FFF3CD;
+                                      color:#856404;
+                                      ">
+
+                                    ASSIGNED
+
+                                </span>
+
+                            {% elif ticket.status == "scheduled" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#EDE7F6;
+                                      color:#6A4C93;
+                                      ">
+
+                                    SCHEDULED
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-gray">
+                                    NEW
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- TOTAL -->
+
+                        <td>
+
+                            <strong style="
+                                color:#142B4A;
+                            ">
+
+                                ${{ ticket.total_cost }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <a href="{% url 'ticket_detail' ticket.pk %}"
+                               style="
+                               color:#142B4A;
+                               text-decoration:none;
+                               font-weight:600;
+                               ">
+
+                                View
+
+                            </a>
+
+                            &nbsp; | &nbsp;
+
+                            <a href="{% url 'ticket_update' ticket.pk %}"
+                               style="
+                               color:#D4AF37;
+                               text-decoration:none;
+                               font-weight:600;
+                               ">
+
+                                Edit
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            style="
+                            text-align:center;
+                            padding:50px;
+                            color:#7A8793;
+                            ">
+
+                            <div style="
+                                font-size:35px;
+                                margin-bottom:12px;
+                            ">
+
+                                🔧
+
+                            </div>
+
+                            <strong style="
+                                color:#142B4A;
+                            ">
+
+                                No service tickets found
+
+                            </strong>
+
+                            <p style="
+                                font-size:12px;
+                                margin-top:6px;
+                            ">
+
+                                Create your first service ticket.
+
+                            </p>
+
+                            <div style="
+                                margin-top:15px;
+                            ">
+
+                                <a href="{% url 'ticket_create' %}"
+                                   class="btn btn-gold">
+
+                                    + Create First Ticket
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

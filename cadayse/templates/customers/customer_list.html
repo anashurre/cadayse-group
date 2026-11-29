@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Customers | Cadayse Group{% endblock %}
+
+{% block page_title %}Customers{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <div class="card-header">
+
+        <div>
+            <h3>Customers</h3>
+            <p style="font-size:12px;color:#7A8793;margin-top:4px;">
+                Maamul dhammaan macaamiisha Cadayse
+            </p>
+        </div>
+
+        <a href="{% url 'customer_create' %}" class="btn btn-gold">
+            + Add Customer
+        </a>
+
+    </div>
+
+    <div style="padding:20px;">
+
+        <form method="get"
+              style="display:flex;gap:10px;margin-bottom:20px;">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="form-control"
+                placeholder="Search by name, phone or Customer ID..."
+            >
+
+            <button type="submit" class="btn btn-gold">
+                Search
+            </button>
+
+            {% if search %}
+                <a href="{% url 'customer_list' %}"
+                   class="btn"
+                   style="background:#EEF1F4;color:#142B4A;">
+                    Clear
+                </a>
+            {% endif %}
+
+        </form>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for customer in customers %}
+
+                    <tr>
+
+                        <td>
+                            <strong style="color:#D4AF37;">
+                                {{ customer.customer_id }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <strong style="color:#142B4A;">
+                                {{ customer.full_name }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ customer.phone }}
+                        </td>
+
+                        <td>
+                            {{ customer.get_customer_type_display }}
+                        </td>
+
+                        <td>
+
+                            {% if customer.status == "active" %}
+
+                                <span class="badge badge-green">
+                                    ACTIVE
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-gray">
+                                    {{ customer.get_status_display|upper }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ customer.created_at|date:"d M Y" }}
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'customer_detail' customer.pk %}"
+                               style="
+                                   color:#142B4A;
+                                   text-decoration:none;
+                                   font-weight:600;
+                               ">
+                                View
+                            </a>
+
+                            &nbsp; | &nbsp;
+
+                            <a href="{% url 'customer_update' customer.pk %}"
+                               style="
+                                   color:#D4AF37;
+                                   text-decoration:none;
+                                   font-weight:600;
+                               ">
+                                Edit
+                            </a>
+
+                            &nbsp; | &nbsp;
+
+                            <form
+                                method="POST"
+                                action="{% url 'customer_delete' customer.pk %}"
+                                style="display:inline;"
+                                onsubmit="return confirm(
+                                    'Are you sure you want to delete {{ customer.full_name|escapejs }}? This action cannot be undone.'
+                                );"
+                            >
+
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    style="
+                                        border:none;
+                                        background:none;
+                                        padding:0;
+                                        margin:0;
+                                        color:#A63D40;
+                                        font-weight:600;
+                                        cursor:pointer;
+                                        font-size:13px;
+                                    "
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7"
+                            style="
+                                text-align:center;
+                                padding:40px;
+                                color:#7A8793;
+                            ">
+
+                            No customers found.
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

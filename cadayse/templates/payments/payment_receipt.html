@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Receipt {{ payment.payment_id }}
+    </title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f2f4f7;
+            font-family: Arial, sans-serif;
+            color: #142B4A;
+        }
+
+        .receipt {
+            width: 100%;
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #D4AF37;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #142B4A;
+            color: #D4AF37;
+            font-size: 26px;
+            font-weight: bold;
+            border-radius: 50%;
+        }
+
+        .company {
+            font-size: 25px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .subtitle {
+            color: #7A8793;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .receipt-title {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .receipt-title h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .receipt-id {
+            color: #C4A52C;
+            font-weight: bold;
+            margin-top: 7px;
+        }
+
+        .section {
+            margin-top: 25px;
+        }
+
+        .section-title {
+            color: #C4A52C;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #E5E9EF;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 9px 0;
+            font-size: 13px;
+        }
+
+        .label {
+            color: #7A8793;
+        }
+
+        .value {
+            color: #142B4A;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .amount-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #F8F9FB;
+            border-left: 4px solid #D4AF37;
+            text-align: center;
+        }
+
+        .amount-label {
+            color: #7A8793;
+            font-size: 11px;
+        }
+
+        .amount {
+            color: #142B4A;
+            font-size: 30px;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #E8F5EC;
+            color: #2E7D42;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .notes {
+            background: #F8F9FB;
+            padding: 15px;
+            color: #526173;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            border-top: 1px solid #E5E9EF;
+            margin-top: 30px;
+            padding-top: 20px;
+            color: #7A8793;
+            font-size: 11px;
+        }
+
+        .print-button {
+            display: block;
+            margin: 20px auto;
+            padding: 11px 22px;
+            background: #D4AF37;
+            color: #142B4A;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media print {
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .receipt {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 20px;
+            }
+
+            .print-button {
+                display: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="receipt">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="logo">
+            C
+        </div>
+
+        <div class="company">
+            CADAYSE GROUP
+        </div>
+
+        <div class="subtitle">
+            Home & Property Services
+        </div>
+
+    </div>
+
+
+    <!-- RECEIPT TITLE -->
+
+    <div class="receipt-title">
+
+        <h2>
+            PAYMENT RECEIPT
+        </h2>
+
+        <div class="receipt-id">
+            {{ payment.payment_id }}
+        </div>
+
+    </div>
+
+
+    <!-- CUSTOMER -->
+
+    <div class="section">
+
+        <div class="section-title">
+            CUSTOMER INFORMATION
+        </div>
+
+        <div class="row">
+
+            <span class="label">
+                Customer
+            </span>
+
+            <span class="value">
+                {{ payment.customer.full_name }}
+            </span>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                Phone
+            </span>
+
+            <span class="value">
+                {{ payment.customer.phone }}
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- TICKET -->
+
+    <div class="section">
+
+        <div class="section-title">
+            SERVICE INFORMATION
+        </div>
+
+        <div class="row">
+
+            <span class="label">
+                Ticket
+            </span>
+
+            <span class="value">
+                {{ payment.ticket.ticket_id }}
+            </span>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                Service
+            </span>
+
+            <span class="value">
+                {{ payment.ticket.service_category.name }}
+            </span>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                Property
+            </span>
+
+            <span class="value">
+                {{ payment.ticket.property.property_name }}
+            </span>
+
+        </div>
+
+
+        {% if payment.ticket.technician %}
+
+        <div class="row">
+
+            <span class="label">
+                Technician
+            </span>
+
+            <span class="value">
+                {{ payment.ticket.technician.full_name }}
+            </span>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PAYMENT -->
+
+    <div class="section">
+
+        <div class="section-title">
+            PAYMENT INFORMATION
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                Payment Date
+            </span>
+
+            <span class="value">
+                {{ payment.payment_date|date:"d M Y, h:i A" }}
+            </span>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                Payment Method
+            </span>
+
+            <span class="value">
+                {{ payment.get_payment_method_display }}
+            </span>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                Status
+            </span>
+
+            <span class="value">
+
+                <span class="status">
+                    {{ payment.get_status_display }}
+                </span>
+
+            </span>
+
+        </div>
+
+
+        {% if payment.reference %}
+
+        <div class="row">
+
+            <span class="label">
+                Reference
+            </span>
+
+            <span class="value">
+                {{ payment.reference }}
+            </span>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- AMOUNT -->
+
+    <div class="amount-box">
+
+        <div class="amount-label">
+            AMOUNT PAID
+        </div>
+
+        <div class="amount">
+            ${{ payment.amount|floatformat:2 }}
+        </div>
+
+    </div>
+
+
+    <!-- NOTES -->
+
+    {% if payment.notes %}
+
+    <div class="section">
+
+        <div class="section-title">
+            NOTES
+        </div>
+
+        <div class="notes">
+            {{ payment.notes }}
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        Thank you for choosing
+        <strong>Cadayse Group</strong>.
+
+        <br><br>
+
+        
+
+    </div>
+
+
+</div>
+
+
+<button
+    class="print-button"
+    onclick="window.print()"
+>
+    🖨 Print Receipt
+</button>
+
+
+</body>
+
+</html>

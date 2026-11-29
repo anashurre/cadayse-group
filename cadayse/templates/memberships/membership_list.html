@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+
+{% block title %}
+Memberships - Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Memberships
+{% endblock %}
+
+{% block content %}
+
+<!-- ================================================== -->
+<!-- HEADER -->
+<!-- ================================================== -->
+
+<div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+">
+
+    <div>
+
+        <h2 style="
+            color:#142B4A;
+            margin-bottom:5px;
+        ">
+            Memberships
+        </h2>
+
+        <p style="
+            color:#7A8793;
+            font-size:13px;
+        ">
+            Manage customer memberships and subscriptions
+        </p>
+
+    </div>
+
+    <div style="
+        display:flex;
+        gap:10px;
+    ">
+
+        <a
+            href="{% url 'plan_list' %}"
+            class="btn"
+            style="
+                background:#EEF1F4;
+                color:#142B4A;
+            "
+        >
+            📋 Membership Plans
+        </a>
+
+        {% if can_create %}
+        <a
+            href="{% url 'membership_create' %}"
+            class="btn btn-gold"
+        >
+            + Add Membership
+        </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- SEARCH & FILTER -->
+<!-- ================================================== -->
+
+<div class="card" style="
+    padding:20px;
+    margin-bottom:20px;
+">
+
+    <form
+        method="GET"
+        style="
+            display:grid;
+            grid-template-columns:2fr 1fr 1fr auto;
+            gap:12px;
+            align-items:end;
+        "
+    >
+
+        <div class="form-group">
+
+            <label>
+                Search
+            </label>
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="form-control"
+                placeholder="Membership ID, customer, phone or plan..."
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Membership Status
+            </label>
+
+            <select
+                name="status"
+                class="form-control"
+            >
+
+                <option value="">
+                    All Status
+                </option>
+
+                <option
+                    value="pending"
+                    {% if status == "pending" %}selected{% endif %}
+                >
+                    Pending
+                </option>
+
+                <option
+                    value="active"
+                    {% if status == "active" %}selected{% endif %}
+                >
+                    Active
+                </option>
+
+                <option
+                    value="expired"
+                    {% if status == "expired" %}selected{% endif %}
+                >
+                    Expired
+                </option>
+
+                <option
+                    value="cancelled"
+                    {% if status == "cancelled" %}selected{% endif %}
+                >
+                    Cancelled
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Payment Status
+            </label>
+
+            <select
+                name="payment_status"
+                class="form-control"
+            >
+
+                <option value="">
+                    All Payments
+                </option>
+
+                <option
+                    value="unpaid"
+                    {% if payment_status == "unpaid" %}selected{% endif %}
+                >
+                    Unpaid
+                </option>
+
+                <option
+                    value="partial"
+                    {% if payment_status == "partial" %}selected{% endif %}
+                >
+                    Partially Paid
+                </option>
+
+                <option
+                    value="paid"
+                    {% if payment_status == "paid" %}selected{% endif %}
+                >
+                    Paid
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="btn btn-gold"
+        >
+            Search
+        </button>
+
+    </form>
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- MEMBERSHIP TABLE -->
+<!-- ================================================== -->
+
+<div class="card">
+
+    <div class="card-header">
+
+        <div>
+
+            <h3>
+                Customer Memberships
+            </h3>
+
+            <p style="
+                color:#7A8793;
+                font-size:11px;
+                margin-top:4px;
+            ">
+                Active and previous memberships
+            </p>
+
+        </div>
+
+        <a
+            href="{% url 'renewal_list' %}"
+            class="btn"
+            style="
+                background:#EEF1F4;
+                color:#142B4A;
+            "
+        >
+            🔄 Renewal History
+        </a>
+
+    </div>
+
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Membership
+                    </th>
+
+                    <th>
+                        Customer
+                    </th>
+
+                    <th>
+                        Plan
+                    </th>
+
+                    <th>
+                        Start
+                    </th>
+
+                    <th>
+                        End
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Payment
+                    </th>
+
+                    <th>
+                        Balance
+                    </th>
+
+                    <th>
+                        Actions
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for membership in memberships %}
+
+                <tr>
+
+                    <!-- Membership ID -->
+
+                    <td>
+
+                        <strong style="
+                            color:#142B4A;
+                        ">
+                            {{ membership.membership_id }}
+                        </strong>
+
+                    </td>
+
+
+                    <!-- Customer -->
+
+                    <td>
+
+                        <strong style="
+                            color:#142B4A;
+                        ">
+                            {{ membership.customer.full_name }}
+                        </strong>
+
+                        {% if membership.customer.phone %}
+
+                        <div style="
+                            color:#7A8793;
+                            font-size:11px;
+                            margin-top:3px;
+                        ">
+                            {{ membership.customer.phone }}
+                        </div>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- Plan -->
+
+                    <td>
+
+                        {{ membership.plan.name }}
+
+                        <div style="
+                            color:#7A8793;
+                            font-size:11px;
+                            margin-top:3px;
+                        ">
+                            ${{ membership.plan.price }}
+                        </div>
+
+                    </td>
+
+
+                    <!-- Start -->
+
+                    <td>
+                        {{ membership.start_date|date:"d M Y" }}
+                    </td>
+
+
+                    <!-- End -->
+
+                    <td>
+                        {{ membership.end_date|date:"d M Y" }}
+                    </td>
+
+
+                    <!-- Status -->
+
+                    <td>
+
+                        {% if membership.status == "active" %}
+
+                            <span class="badge badge-green">
+                                Active
+                            </span>
+
+                        {% elif membership.status == "pending" %}
+
+                            <span
+                                class="badge"
+                                style="
+                                    background:#FFF4D6;
+                                    color:#8A6D1D;
+                                "
+                            >
+                                Pending
+                            </span>
+
+                        {% elif membership.status == "expired" %}
+
+                            <span
+                                class="badge"
+                                style="
+                                    background:#FDE8E8;
+                                    color:#A63D40;
+                                "
+                            >
+                                Expired
+                            </span>
+
+                        {% else %}
+
+                            <span
+                                class="badge"
+                                style="
+                                    background:#EEF1F4;
+                                    color:#68747E;
+                                "
+                            >
+                                Cancelled
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- Payment -->
+
+                    <td>
+
+                        {% if membership.payment_status == "paid" %}
+
+                            <span class="badge badge-green">
+                                Paid
+                            </span>
+
+                        {% elif membership.payment_status == "partial" %}
+
+                            <span
+                                class="badge"
+                                style="
+                                    background:#FFF4D6;
+                                    color:#8A6D1D;
+                                "
+                            >
+                                Partial
+                            </span>
+
+                        {% else %}
+
+                            <span
+                                class="badge"
+                                style="
+                                    background:#FDE8E8;
+                                    color:#A63D40;
+                                "
+                            >
+                                Unpaid
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- Balance -->
+
+                    <td>
+
+                        <strong style="
+                            color:
+                            {% if membership.balance > 0 %}
+                                #A63D40
+                            {% else %}
+                                #2E7D42
+                            {% endif %};
+                        ">
+                            ${{ membership.balance }}
+                        </strong>
+
+                    </td>
+
+
+                    <!-- Actions -->
+
+                    <td>
+
+                        <div style="
+                            display:flex;
+                            gap:6px;
+                            flex-wrap:wrap;
+                        ">
+
+                            <a
+                                href="{% url 'membership_detail' membership.pk %}"
+                                class="btn"
+                                style="
+                                    background:#EEF1F4;
+                                    color:#142B4A;
+                                    padding:7px 10px;
+                                    font-size:11px;
+                                "
+                            >
+                                View
+                            </a>
+
+                            {% if can_edit %}
+                            <a
+                                href="{% url 'membership_update' membership.pk %}"
+                                class="btn"
+                                style="
+                                    background:#142B4A;
+                                    color:white;
+                                    padding:7px 10px;
+                                    font-size:11px;
+                                "
+                            >
+                                Edit
+                            </a>
+                            {% endif %}
+
+                            {% if can_renew %}
+                            <a
+                                href="{% url 'membership_renew' membership.pk %}"
+                                class="btn btn-gold"
+                                style="
+                                    padding:7px 10px;
+                                    font-size:11px;
+                                "
+                            >
+                                🔄 Renew
+                            </a>
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td
+                        colspan="9"
+                        style="
+                            text-align:center;
+                            padding:45px 20px;
+                        "
+                    >
+
+                        <div style="
+                            font-size:35px;
+                            margin-bottom:10px;
+                        ">
+                            📋
+                        </div>
+
+                        <strong style="
+                            color:#142B4A;
+                            display:block;
+                            margin-bottom:5px;
+                        ">
+                            No memberships found
+                        </strong>
+
+                        <span style="
+                            color:#7A8793;
+                            font-size:12px;
+                        ">
+                            Create a membership to get started.
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- RESPONSIVE SEARCH -->
+<!-- ================================================== -->
+
+<style>
+
+@media(max-width:900px) {
+
+    form[method="GET"] {
+        grid-template-columns:1fr !important;
+    }
+
+}
+
+</style>
+
+{% endblock %}

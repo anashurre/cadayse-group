@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Users | Cadayse Group{% endblock %}
+{% block page_title %}Users{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <div class="card-header">
+        <div>
+            <h3>Users</h3>
+            <p style="font-size:12px;color:#7A8793;margin-top:4px;">
+                Maamul users-ka iyo roles-ka Cadayse
+            </p>
+        </div>
+
+        <a href="{% url 'user_create' %}" class="btn btn-gold">
+            + Add User
+        </a>
+    </div>
+
+    <div style="padding:20px;">
+
+        <form method="get"
+              style="
+                display:grid;
+                grid-template-columns:2fr 1fr 1fr auto auto;
+                gap:10px;
+                margin-bottom:20px;
+              ">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="form-control"
+                placeholder="Search username, name, email or phone..."
+            >
+
+            <select name="role" class="form-control">
+                <option value="">All Roles</option>
+                <option value="admin" {% if role == "admin" %}selected{% endif %}>Admin</option>
+                <option value="manager" {% if role == "manager" %}selected{% endif %}>Manager</option>
+                <option value="staff" {% if role == "staff" %}selected{% endif %}>Staff</option>
+                <option value="technician" {% if role == "technician" %}selected{% endif %}>Technician</option>
+                <option value="customer" {% if role == "customer" %}selected{% endif %}>Customer</option>
+            </select>
+
+            <select name="status" class="form-control">
+                <option value="">All Status</option>
+                <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+            </select>
+
+            <button type="submit" class="btn btn-gold">Filter</button>
+
+            {% if search or role or status %}
+                <a href="{% url 'user_list' %}"
+                   class="btn"
+                   style="background:#EEF1F4;color:#142B4A;text-decoration:none;">
+                    Clear
+                </a>
+            {% endif %}
+
+        </form>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Username</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for managed_user in users %}
+
+                    <tr>
+
+                        <td>
+                            <strong style="color:#142B4A;">
+                                {% if managed_user.get_full_name %}
+                                    {{ managed_user.get_full_name }}
+                                {% else %}
+                                    {{ managed_user.username }}
+                                {% endif %}
+                            </strong>
+                        </td>
+
+                        <td>{{ managed_user.username }}</td>
+
+                        <td>{{ managed_user.phone|default:"—" }}</td>
+
+                        <td>
+                            <span class="badge"
+                                  style="background:#EEF1F4;color:#142B4A;">
+                                {{ managed_user.get_role_display|upper }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if managed_user.is_active %}
+                                <span class="badge badge-green">ACTIVE</span>
+                            {% else %}
+                                <span class="badge badge-gray">INACTIVE</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ managed_user.date_joined|date:"d M Y" }}</td>
+
+                        <td>
+
+                            <a href="{% url 'user_detail' managed_user.pk %}"
+                               style="color:#142B4A;text-decoration:none;font-weight:600;">
+                                View
+                            </a>
+
+                            &nbsp; | &nbsp;
+
+                            <a href="{% url 'user_update' managed_user.pk %}"
+                               style="color:#D4AF37;text-decoration:none;font-weight:600;">
+                                Edit
+                            </a>
+
+                            {% if managed_user.pk != request.user.pk %}
+
+                                &nbsp; | &nbsp;
+
+                                <a href="{% url 'user_delete' managed_user.pk %}"
+                                   style="color:#A63D40;text-decoration:none;font-weight:600;">
+                                    Delete
+                                </a>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7"
+                            style="text-align:center;padding:50px;color:#7A8793;">
+                            No users found.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

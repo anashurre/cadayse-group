@@ -1,0 +1,41 @@
+{% extends "reports/report_base.html" %}
+{% block title %}Payment Report - Cadayse Group{% endblock %}
+{% block page_title %}Payment Report{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:25px;"><h2 style="color:#142B4A;">Payment & Revenue Report</h2><p style="color:#7A8793;font-size:13px;">Payment transactions, revenue and payment methods</p></div>
+
+<div class="report-grid">
+<div class="card" style="padding:18px;"><small>PAYMENT RECORDS</small><h2>{{ total_payments }}</h2></div>
+<div class="card" style="padding:18px;"><small>NET REVENUE</small><h2 style="color:#2E7D42;">${{ total_revenue }}</h2></div>
+<div class="card" style="padding:18px;"><small>PAID</small><h2 style="color:#2E7D42;">${{ paid_amount }}</h2></div>
+<div class="card" style="padding:18px;"><small>REFUNDED</small><h2 style="color:#A63D40;">${{ refunded_amount }}</h2></div>
+<div class="card" style="padding:18px;"><small>CASH</small><h2>${{ cash_total }}</h2></div>
+<div class="card" style="padding:18px;"><small>ZAAD</small><h2>${{ zaad_total }}</h2></div>
+<div class="card" style="padding:18px;"><small>EDAHAB</small><h2>${{ edahab_total }}</h2></div>
+<div class="card" style="padding:18px;"><small>CARD</small><h2>${{ card_total }}</h2></div>
+</div>
+
+<div class="card" style="margin-bottom:20px;"><div style="padding:20px;"><form method="get"><div class="report-filter">
+<div class="form-group"><label>Search</label><input name="search" value="{{ search }}" class="form-control" placeholder="Payment, customer, ticket or reference"></div>
+<div class="form-group"><label>Status</label><select name="status" class="form-control"><option value="">All</option><option value="paid" {% if status == "paid" %}selected{% endif %}>Paid</option><option value="partial" {% if status == "partial" %}selected{% endif %}>Partially Paid</option><option value="refunded" {% if status == "refunded" %}selected{% endif %}>Refunded</option></select></div>
+<div class="form-group"><label>Method</label><select name="method" class="form-control"><option value="">All</option><option value="cash" {% if method == "cash" %}selected{% endif %}>Cash</option><option value="ZAAD" {% if method == "ZAAD" %}selected{% endif %}>ZAAD</option><option value="EDAHAB" {% if method == "EDAHAB" %}selected{% endif %}>EDAHAB</option><option value="card" {% if method == "card" %}selected{% endif %}>Card</option></select></div>
+<div class="form-group"><label>From Date</label><input type="date" name="date_from" value="{{ date_from }}" class="form-control"></div>
+<div class="form-group"><label>To Date</label><input type="date" name="date_to" value="{{ date_to }}" class="form-control"></div>
+<button class="btn btn-gold">Filter</button><a href="{% url 'payment_report' %}" class="btn" style="background:#EEF1F4;">Clear</a>
+</div></form></div></div>
+
+<div class="card"><div class="card-header"><h3>Payment Records</h3></div><div class="table-container"><table>
+<thead><tr><th>ID</th><th>Customer</th><th>Ticket</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+<tbody>{% for p in payments %}<tr><td>{{ p.payment_id }}</td><td>{{ p.customer.full_name }}</td><td>{{ p.ticket.ticket_id }}</td><td>${{ p.amount }}</td><td>{{ p.get_payment_method_display }}</td><td>{{ p.get_status_display }}</td><td>{{ p.payment_date|date:"d M Y H:i" }}</td></tr>{% empty %}<tr><td colspan="7" style="text-align:center;padding:40px;">No payments found.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+
+<style>
+.report-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.report-filter{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto auto;gap:10px;align-items:end}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1100px){.report-grid{grid-template-columns:repeat(2,1fr)}.report-filter{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.report-grid{grid-template-columns:1fr}.report-filter{grid-template-columns:1fr}.report-filter .btn{width:100%}}
+</style>
+
+{% endblock %}

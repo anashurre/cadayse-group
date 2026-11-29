@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+
+{% block title %}
+Properties | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Properties
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <!-- HEADER -->
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding-bottom:20px;
+        border-bottom:1px solid #E5E9EF;
+        margin-bottom:20px;
+    ">
+
+        <div>
+
+            <h2 style="
+                color:#142B4A;
+                margin:0;
+            ">
+                Properties
+            </h2>
+
+            <p style="
+                color:#7A8793;
+                font-size:12px;
+                margin-top:6px;
+            ">
+                Maamul dhammaan properties-ka macaamiisha Cadayse
+            </p>
+
+        </div>
+
+
+        <a href="{% url 'property_create' %}"
+           class="btn btn-gold"
+           style="
+           text-decoration:none;
+           ">
+
+            + Add Property
+
+        </a>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <form method="get"
+          style="
+          display:flex;
+          gap:10px;
+          margin-bottom:20px;
+          ">
+
+        <input
+            type="text"
+            name="search"
+            value="{{ search }}"
+            placeholder="Search by property name, ID or customer..."
+            class="form-control"
+            style="flex:1;"
+        >
+
+        <button
+            type="submit"
+            class="btn btn-gold">
+
+            Search
+
+        </button>
+
+        {% if search %}
+
+            <a href="{% url 'property_list' %}"
+               class="btn"
+               style="
+               background:#EEF1F4;
+               color:#142B4A;
+               text-decoration:none;
+               ">
+
+                Clear
+
+            </a>
+
+        {% endif %}
+
+    </form>
+
+
+    <!-- TABLE -->
+
+    <div style="
+        overflow-x:auto;
+    ">
+
+        <table style="
+            width:100%;
+            border-collapse:collapse;
+        ">
+
+            <thead>
+
+                <tr style="
+                    background:#202A4A;
+                    color:white;
+                ">
+
+                    <th style="
+                        padding:13px 12px;
+                        text-align:left;
+                        font-size:11px;
+                    ">
+                        ID
+                    </th>
+
+
+                    <th style="
+                        padding:13px 12px;
+                        text-align:left;
+                        font-size:11px;
+                    ">
+                        PROPERTY
+                    </th>
+
+
+                    <th style="
+                        padding:13px 12px;
+                        text-align:left;
+                        font-size:11px;
+                    ">
+                        CUSTOMER
+                    </th>
+
+
+                    <th style="
+                        padding:13px 12px;
+                        text-align:left;
+                        font-size:11px;
+                    ">
+                        TYPE
+                    </th>
+
+
+                    <th style="
+                        padding:13px 12px;
+                        text-align:left;
+                        font-size:11px;
+                    ">
+                        LOCATION
+                    </th>
+
+
+                    <th style="
+                        padding:13px 12px;
+                        text-align:left;
+                        font-size:11px;
+                    ">
+                        STATUS
+                    </th>
+
+
+                    <th style="
+                        padding:13px 12px;
+                        text-align:left;
+                        font-size:11px;
+                    ">
+                        JOINED
+                    </th>
+
+
+                    <th style="
+                        padding:13px 12px;
+                        text-align:left;
+                        font-size:11px;
+                    ">
+                        ACTIONS
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for property in properties %}
+
+                    <tr style="
+                        border-bottom:1px solid #E5E9EF;
+                    ">
+
+
+                        <!-- ID -->
+
+                        <td style="
+                            padding:14px 12px;
+                            color:#C4A52C;
+                            font-weight:800;
+                            font-size:12px;
+                        ">
+
+                            {{ property.property_id }}
+
+                        </td>
+
+
+                        <!-- PROPERTY -->
+
+                        <td style="
+                            padding:14px 12px;
+                        ">
+
+                            <div style="
+                                color:#142B4A;
+                                font-weight:700;
+                            ">
+
+                                {{ property.property_name }}
+
+                            </div>
+
+
+                            {% if property.address %}
+
+                                <div style="
+                                    color:#7A8793;
+                                    font-size:11px;
+                                    margin-top:4px;
+                                ">
+
+                                    {{ property.address }}
+
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- CUSTOMER -->
+
+                        <td style="
+                            padding:14px 12px;
+                        ">
+
+                            {% if property.customer %}
+
+                                <div style="
+                                    color:#142B4A;
+                                    font-weight:600;
+                                ">
+
+                                    {{ property.customer.full_name }}
+
+                                </div>
+
+
+                                {% if property.customer.phone %}
+
+                                    <div style="
+                                        color:#7A8793;
+                                        font-size:11px;
+                                        margin-top:4px;
+                                    ">
+
+                                        {{ property.customer.phone }}
+
+                                    </div>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <span style="
+                                    color:#A0A8B0;
+                                ">
+
+                                    No customer
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- TYPE -->
+
+                        <td style="
+                            padding:14px 12px;
+                            color:#142B4A;
+                            font-size:12px;
+                        ">
+
+                            {% if property.property_type %}
+
+                                {{ property.property_type }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- LOCATION -->
+
+                        <td style="
+                            padding:14px 12px;
+                            color:#526173;
+                            font-size:12px;
+                        ">
+
+                            {% if property.area %}
+
+                                {{ property.area }}
+
+                            {% elif property.address %}
+
+                                {{ property.address }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td style="
+                            padding:14px 12px;
+                        ">
+
+                            {% if property.status == "active" %}
+
+                                <span class="badge badge-green">
+
+                                    ACTIVE
+
+                                </span>
+
+                            {% elif property.status == "inactive" %}
+
+                                <span class="badge"
+                                      style="
+                                      background:#FDECEC;
+                                      color:#A63D40;
+                                      ">
+
+                                    INACTIVE
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-gray">
+
+                                    {{ property.status|default:"ACTIVE"|upper }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- JOINED -->
+
+                        <td style="
+                            padding:14px 12px;
+                            color:#526173;
+                            font-size:12px;
+                        ">
+
+                            {% if property.created_at %}
+
+                                {{ property.created_at|date:"d M Y" }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td style="
+                            padding:14px 12px;
+                            white-space:nowrap;
+                        ">
+
+                            <a href="{% url 'property_detail' property.pk %}"
+                               style="
+                               color:#315B7D;
+                               text-decoration:none;
+                               font-size:12px;
+                               font-weight:600;
+                               ">
+
+                                View
+
+                            </a>
+
+
+                            <span style="
+                                color:#D0D5DB;
+                                margin:0 8px;
+                            ">
+
+                                |
+
+                            </span>
+
+
+                            <a href="{% url 'property_update' property.pk %}"
+                               style="
+                               color:#C4A52C;
+                               text-decoration:none;
+                               font-size:12px;
+                               font-weight:600;
+                               ">
+
+                                Edit
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            style="
+                            padding:60px 20px;
+                            text-align:center;
+                            ">
+
+                            <div style="
+                                font-size:35px;
+                                margin-bottom:12px;
+                            ">
+
+                                🏠
+
+                            </div>
+
+
+                            <div style="
+                                color:#142B4A;
+                                font-weight:700;
+                                font-size:14px;
+                            ">
+
+                                No properties found
+
+                            </div>
+
+
+                            <div style="
+                                color:#7A8793;
+                                font-size:12px;
+                                margin-top:5px;
+                            ">
+
+                                Add your first property to get started.
+
+                            </div>
+
+
+                            <a href="{% url 'property_create' %}"
+                               class="btn btn-gold"
+                               style="
+                               display:inline-block;
+                               text-decoration:none;
+                               margin-top:15px;
+                               ">
+
+                                + Add First Property
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div style="
+        margin-top:18px;
+        padding-top:15px;
+        border-top:1px solid #E5E9EF;
+        color:#7A8793;
+        font-size:11px;
+    ">
+
+        {{ properties|length }} properties
+
+    </div>
+
+</div>
+
+{% endblock %}

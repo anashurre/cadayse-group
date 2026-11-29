@@ -1,0 +1,815 @@
+{% extends "base.html" %}
+
+{% block title %}
+Membership {{ membership.membership_id }} - Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Membership Details
+{% endblock %}
+
+{% block content %}
+
+<div class="action-bar no-print">
+
+    <div>
+
+        <a href="{% url 'membership_list' %}"
+           class="back-link">
+            ← Back to Memberships
+        </a>
+
+    </div>
+
+
+    <div class="action-buttons">
+
+        <button type="button"
+                class="btn btn-gold"
+                onclick="window.print()">
+            🖨️ Print Membership
+        </button>
+
+        <a href="{% url 'membership_update' membership.pk %}"
+           class="btn"
+           style="background:#142B4A;color:white;">
+            Edit
+        </a>
+
+        <a href="{% url 'membership_renew' membership.pk %}"
+           class="btn btn-gold">
+            Renew Membership
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- PRINT HEADER -->
+
+<div class="print-header">
+
+    <div class="print-logo">
+        C
+    </div>
+
+    <h1>
+        CADAYSE GROUP
+    </h1>
+
+    <p>
+        Home & Property Services
+    </p>
+
+    <div class="print-title">
+        MEMBERSHIP DETAILS
+    </div>
+
+    <strong>
+        {{ membership.membership_id }}
+    </strong>
+
+</div>
+
+
+<!-- MEMBERSHIP SUMMARY -->
+
+<div class="card print-card"
+     style="margin-bottom:20px;">
+
+    <div class="membership-summary">
+
+        <div>
+
+            <small>
+                MEMBERSHIP ID
+            </small>
+
+            <h2>
+                {{ membership.membership_id }}
+            </h2>
+
+        </div>
+
+
+        <div class="status-area">
+
+            <small>
+                STATUS
+            </small>
+
+            <span class="badge
+                {% if membership.status == 'active' %}
+                    badge-green
+                {% elif membership.status == 'cancelled' %}
+                    badge-red
+                {% else %}
+                    badge-gray
+                {% endif %}
+            ">
+                {{ membership.get_status_display }}
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CUSTOMER + PLAN -->
+
+<div class="two-column">
+
+
+    <div class="card print-card">
+
+        <div class="card-header">
+            <h3>
+                Customer Information
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="info-row">
+
+                <small>
+                    CUSTOMER
+                </small>
+
+                <strong>
+                    {{ membership.customer.full_name }}
+                </strong>
+
+            </div>
+
+
+            {% if membership.customer.phone %}
+
+            <div class="info-row">
+
+                <small>
+                    PHONE
+                </small>
+
+                <strong>
+                    {{ membership.customer.phone }}
+                </strong>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <div class="card print-card">
+
+        <div class="card-header">
+            <h3>
+                Membership Plan
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="info-row">
+
+                <small>
+                    PLAN
+                </small>
+
+                <strong>
+                    {{ membership.plan.name }}
+                </strong>
+
+            </div>
+
+
+            <div class="mini-grid">
+
+                <div>
+
+                    <small>
+                        PRICE
+                    </small>
+
+                    <strong>
+                        ${{ membership.plan.price|floatformat:2 }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <small>
+                        BILLING
+                    </small>
+
+                    <strong>
+                        {{ membership.plan.get_billing_cycle_display }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- MEMBERSHIP PERIOD -->
+
+<div class="card print-card"
+     style="margin-top:20px;">
+
+    <div class="card-header">
+
+        <h3>
+            Membership Period
+        </h3>
+
+    </div>
+
+
+    <div class="card-body period-grid">
+
+        <div>
+
+            <small>
+                START DATE
+            </small>
+
+            <strong>
+                {{ membership.start_date|date:"d M Y" }}
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <small>
+                END DATE
+            </small>
+
+            <strong>
+                {{ membership.end_date|date:"d M Y" }}
+            </strong>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PAYMENT -->
+
+<div class="card print-card"
+     style="margin-top:20px;">
+
+    <div class="card-header">
+
+        <h3>
+            Payment Information
+        </h3>
+
+    </div>
+
+
+    <div class="card-body payment-grid">
+
+
+        <div>
+
+            <small>
+                PLAN PRICE
+            </small>
+
+            <strong>
+                ${{ membership.plan.price|floatformat:2 }}
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <small>
+                AMOUNT PAID
+            </small>
+
+            <strong class="paid-text">
+                ${{ membership.amount_paid|floatformat:2 }}
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <small>
+                BALANCE
+            </small>
+
+            <strong class="balance-text">
+                ${{ membership.balance|floatformat:2 }}
+            </strong>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- STATUS -->
+
+<div class="card print-card"
+     style="margin-top:20px;">
+
+    <div class="card-header">
+
+        <h3>
+            Membership Status
+        </h3>
+
+    </div>
+
+
+    <div class="card-body status-grid">
+
+
+        <div>
+
+            <small>
+                MEMBERSHIP STATUS
+            </small>
+
+            <span class="badge
+                {% if membership.status == 'active' %}
+                    badge-green
+                {% else %}
+                    badge-gray
+                {% endif %}
+            ">
+                {{ membership.get_status_display }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+            <small>
+                PAYMENT STATUS
+            </small>
+
+            <span class="badge
+                {% if membership.payment_status == 'paid' %}
+                    badge-green
+                {% else %}
+                    badge-gray
+                {% endif %}
+            ">
+                {{ membership.get_payment_status_display }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+            <small>
+                AUTO RENEW
+            </small>
+
+            <span class="badge
+                {% if membership.auto_renew %}
+                    badge-green
+                {% else %}
+                    badge-gray
+                {% endif %}
+            ">
+
+                {% if membership.auto_renew %}
+                    Enabled
+                {% else %}
+                    Disabled
+                {% endif %}
+
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- NOTES -->
+
+{% if membership.notes %}
+
+<div class="card print-card"
+     style="margin-top:20px;">
+
+    <div class="card-header">
+        <h3>
+            Notes
+        </h3>
+    </div>
+
+    <div class="card-body notes">
+        {{ membership.notes|linebreaksbr }}
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- RENEWAL HISTORY -->
+
+<div class="card print-card"
+     style="margin-top:20px;">
+
+    <div class="card-header">
+
+        <h3>
+            Renewal History
+        </h3>
+
+        <a href="{% url 'membership_renew' membership.pk %}"
+           class="btn btn-gold no-print">
+
+            + Renew
+
+        </a>
+
+    </div>
+
+
+    <div class="table-container">
+
+        {% if membership.renewals.all %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Renewal ID</th>
+                    <th>Previous End</th>
+                    <th>New Start</th>
+                    <th>New End</th>
+                    <th>Amount</th>
+                    <th>Paid</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+            {% for renewal in membership.renewals.all %}
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            {{ renewal.renewal_id }}
+                        </strong>
+                    </td>
+
+                    <td>
+                        {{ renewal.previous_end_date|date:"d M Y" }}
+                    </td>
+
+                    <td>
+                        {{ renewal.new_start_date|date:"d M Y" }}
+                    </td>
+
+                    <td>
+                        {{ renewal.new_end_date|date:"d M Y" }}
+                    </td>
+
+                    <td>
+                        ${{ renewal.amount|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        ${{ renewal.amount_paid|floatformat:2 }}
+                    </td>
+
+                    <td>
+
+                        <span class="badge
+                            {% if renewal.payment_status == 'paid' %}
+                                badge-green
+                            {% else %}
+                                badge-gray
+                            {% endif %}
+                        ">
+
+                            {{ renewal.get_payment_status_display }}
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty-state">
+            No renewal history yet.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<div class="no-print"
+     style="margin-top:20px;text-align:right;">
+
+    <a href="{% url 'membership_delete' membership.pk %}"
+       class="btn"
+       style="background:#FDE8E8;color:#A63D40;">
+
+        Delete Membership
+
+    </a>
+
+</div>
+
+
+<div class="print-footer">
+
+    Cadayse Group — Home & Property Services
+
+    <br>
+
+    Computer-generated membership document
+
+</div>
+
+
+<style>
+
+.action-bar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.action-buttons {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.back-link {
+    color:#7A8793;
+    text-decoration:none;
+    font-size:13px;
+}
+
+.two-column {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.card-body {
+    padding:20px;
+}
+
+.membership-summary {
+    padding:25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+}
+
+.membership-summary small,
+.info-row small,
+.period-grid small,
+.payment-grid small,
+.status-grid small {
+    color:#7A8793;
+    font-size:10px;
+    display:block;
+    margin-bottom:6px;
+}
+
+.membership-summary h2 {
+    margin:0;
+    color:#C4A52C;
+}
+
+.info-row {
+    margin-bottom:15px;
+}
+
+.info-row:last-child {
+    margin-bottom:0;
+}
+
+.info-row strong {
+    color:#142B4A;
+}
+
+.mini-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.mini-grid strong,
+.period-grid strong,
+.payment-grid strong {
+    color:#142B4A;
+}
+
+.period-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.payment-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.paid-text {
+    color:#2E7D42 !important;
+}
+
+.balance-text {
+    color:#A63D40 !important;
+}
+
+.status-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:25px;
+}
+
+.notes {
+    color:#263238;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.empty-state {
+    padding:35px;
+    text-align:center;
+    color:#7A8793;
+    font-size:13px;
+}
+
+.badge-red {
+    background:#FDECEC;
+    color:#A63D40;
+}
+
+.status-area {
+    text-align:right;
+}
+
+.print-header,
+.print-footer {
+    display:none;
+}
+
+
+@media(max-width:800px) {
+
+    .two-column {
+        grid-template-columns:1fr;
+    }
+
+    .payment-grid,
+    .status-grid {
+        grid-template-columns:1fr;
+    }
+
+}
+
+
+@media print {
+
+    @page {
+        size:A4;
+        margin:15mm;
+    }
+
+    body {
+        background:white !important;
+    }
+
+    .no-print,
+    .sidebar,
+    .topbar {
+        display:none !important;
+    }
+
+    .main {
+        margin-left:0 !important;
+        width:100% !important;
+    }
+
+    .content {
+        padding:0 !important;
+    }
+
+    .print-header {
+        display:block;
+        text-align:center;
+        border-bottom:2px solid #D4AF37;
+        padding-bottom:15px;
+        margin-bottom:20px;
+    }
+
+    .print-logo {
+        width:45px;
+        height:45px;
+        margin:auto;
+        background:#142B4A;
+        color:#D4AF37;
+        border-radius:50%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:800;
+        font-size:20px;
+    }
+
+    .print-header h1 {
+        margin:8px 0 3px;
+        font-size:22px;
+    }
+
+    .print-header p {
+        margin:0;
+        color:#7A8793;
+        font-size:11px;
+    }
+
+    .print-title {
+        margin-top:12px;
+        color:#D4AF37;
+        font-weight:800;
+        font-size:14px;
+    }
+
+    .print-card {
+        box-shadow:none !important;
+        border:1px solid #ddd !important;
+        break-inside:avoid;
+    }
+
+    .print-footer {
+        display:block;
+        text-align:center;
+        border-top:1px solid #ddd;
+        margin-top:20px;
+        padding-top:12px;
+        color:#7A8793;
+        font-size:10px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

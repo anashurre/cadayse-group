@@ -1,0 +1,566 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ title }} | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+{{ title }}
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:20px;">
+
+    <a href="{% url 'ticket_list' %}"
+       style="
+       text-decoration:none;
+       color:#7A8793;
+       font-size:13px;
+       ">
+        ← Back to Service Tickets
+    </a>
+
+</div>
+
+
+<div class="form-card">
+
+    <div style="
+        border-bottom:1px solid #E5E9EF;
+        padding-bottom:20px;
+        margin-bottom:25px;
+    ">
+
+        <h2 style="color:#142B4A;">
+            {{ title }}
+        </h2>
+
+        <p style="
+            color:#7A8793;
+            font-size:13px;
+            margin-top:5px;
+        ">
+            Samee codsi adeeg cusub oo Cadayse ah.
+        </p>
+
+    </div>
+
+
+    {% if form.errors %}
+
+        <div style="
+            background:#FDECEC;
+            color:#A63D40;
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:20px;
+            font-size:13px;
+        ">
+
+            Fadlan sax xogta khaldan.
+
+            {{ form.non_field_errors }}
+
+        </div>
+
+    {% endif %}
+
+
+    <form method="post">
+
+        {% csrf_token %}
+
+
+        <!-- CUSTOMER & PROPERTY -->
+
+        <div style="
+            margin-bottom:20px;
+            color:#D4AF37;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1px;
+        ">
+            CUSTOMER & PROPERTY
+        </div>
+
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>
+                    Customer *
+                </label>
+
+                {{ form.customer }}
+
+                {% if form.customer.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.customer.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Property *
+                </label>
+
+                {{ form.property }}
+
+                {% if form.property.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.property.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- SERVICE REQUEST -->
+
+        <div style="
+            margin-top:30px;
+            margin-bottom:20px;
+            color:#D4AF37;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1px;
+        ">
+            SERVICE REQUEST
+        </div>
+
+
+        <div class="form-grid">
+
+
+            <!-- SERVICE CATEGORY -->
+
+            <div class="form-group">
+
+                <label>
+                    Service Category *
+                </label>
+
+                {{ form.service_category }}
+
+                {% if form.service_category.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.service_category.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- TECHNICIAN -->
+
+            <div class="form-group">
+
+                <label>
+                    Technician
+                </label>
+
+                {{ form.technician }}
+
+                <small style="
+                    display:block;
+                    margin-top:6px;
+                    color:#7A8793;
+                    font-size:11px;
+                ">
+                    Dooro technician-ka qabanaya adeeggan.
+                </small>
+
+                {% if form.technician.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.technician.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- PRIORITY -->
+
+            <div class="form-group">
+
+                <label>
+                    Priority *
+                </label>
+
+                {{ form.priority }}
+
+                {% if form.priority.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.priority.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- PROBLEM -->
+
+            <div class="form-group full">
+
+                <label>
+                    Problem / Service Request *
+                </label>
+
+                {{ form.problem_description }}
+
+                {% if form.problem_description.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.problem_description.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- SCHEDULE -->
+
+        <div style="
+            margin-top:30px;
+            margin-bottom:20px;
+            color:#D4AF37;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1px;
+        ">
+            SCHEDULE
+        </div>
+
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>
+                    Scheduled Date
+                </label>
+
+                {{ form.scheduled_date }}
+
+                {% if form.scheduled_date.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.scheduled_date.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Scheduled Time
+                </label>
+
+                {{ form.scheduled_time }}
+
+                {% if form.scheduled_time.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.scheduled_time.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- COST & PAYMENT -->
+
+        <div style="
+            margin-top:30px;
+            margin-bottom:20px;
+            color:#D4AF37;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1px;
+        ">
+            COST & PAYMENT
+        </div>
+
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>
+                    Labor Fee
+                </label>
+
+                {{ form.labor_fee }}
+
+                {% if form.labor_fee.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.labor_fee.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Materials Cost
+                </label>
+
+                {{ form.materials_cost }}
+
+                {% if form.materials_cost.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.materials_cost.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Payment Status
+                </label>
+
+                {{ form.payment_status }}
+
+                {% if form.payment_status.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.payment_status.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Estimated Total
+                </label>
+
+                <div id="total-cost"
+                     style="
+                     background:#F5F7FA;
+                     border:1px solid #DCE2E9;
+                     border-radius:7px;
+                     padding:11px 12px;
+                     font-weight:800;
+                     color:#142B4A;
+                     ">
+
+                    $0.00
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- NOTES -->
+
+        <div style="
+            margin-top:30px;
+            margin-bottom:20px;
+            color:#D4AF37;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1px;
+        ">
+            ADDITIONAL INFORMATION
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Notes
+            </label>
+
+            {{ form.notes }}
+
+            {% if form.notes.errors %}
+                <small style="color:#A63D40;">
+                    {{ form.notes.errors|striptags }}
+                </small>
+            {% endif %}
+
+        </div>
+
+
+        <!-- BUTTONS -->
+
+        <div style="
+            margin-top:30px;
+            padding-top:20px;
+            border-top:1px solid #E5E9EF;
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+        ">
+
+            <a href="{% url 'ticket_list' %}"
+               class="btn"
+               style="
+               background:#EEF1F4;
+               color:#142B4A;
+               ">
+
+                Cancel
+
+            </a>
+
+
+            <button
+                type="submit"
+                class="btn btn-gold">
+
+                {% if "Edit" in title %}
+                    Save Changes
+                {% else %}
+                    Create Ticket
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const customerSelect =
+        document.getElementById("id_customer");
+
+    const propertySelect =
+        document.getElementById("id_property");
+
+    const laborInput =
+        document.getElementById("id_labor_fee");
+
+    const materialsInput =
+        document.getElementById("id_materials_cost");
+
+    const totalCost =
+        document.getElementById("total-cost");
+
+
+    function calculateTotal() {
+
+        const labor =
+            parseFloat(laborInput.value) || 0;
+
+        const materials =
+            parseFloat(materialsInput.value) || 0;
+
+        const total =
+            labor + materials;
+
+        totalCost.textContent =
+            "$" + total.toFixed(2);
+
+    }
+
+
+    laborInput.addEventListener(
+        "input",
+        calculateTotal
+    );
+
+
+    materialsInput.addEventListener(
+        "input",
+        calculateTotal
+    );
+
+
+    customerSelect.addEventListener(
+        "change",
+        function () {
+
+            const customerId =
+                this.value;
+
+            propertySelect.innerHTML =
+                '<option value="">---------</option>';
+
+            if (!customerId) {
+                return;
+            }
+
+
+            fetch(
+                `/properties/api/customer/${customerId}/`
+            )
+
+            .then(response => {
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Failed to load properties"
+                    );
+
+                }
+
+                return response.json();
+
+            })
+
+            .then(data => {
+
+                data.forEach(property => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value =
+                        property.id;
+
+                    option.textContent =
+                        property.property_name;
+
+                    propertySelect.appendChild(
+                        option
+                    );
+
+                });
+
+            })
+
+            .catch(error => {
+
+                console.error(error);
+
+            });
+
+        }
+    );
+
+
+    calculateTotal();
+
+});
+
+</script>
+
+{% endblock %}

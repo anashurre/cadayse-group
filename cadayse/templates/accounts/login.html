@@ -1,0 +1,229 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Cadayse Group | Login</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+
+    <style>
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                linear-gradient(
+                    135deg,
+                    #142B4A,
+                    #0D2037
+                );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #FFFFFF;
+            border-radius: 18px;
+            padding: 40px;
+            box-shadow:
+                0 20px 60px rgba(0,0,0,.25);
+        }
+
+        .login-logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+            border: 2px solid #D4AF37;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #D4AF37;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .login-title {
+            text-align: center;
+            color: #142B4A;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #7A8793;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .login-group {
+            margin-bottom: 18px;
+        }
+
+        .login-group label {
+            display: block;
+            color: #142B4A;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 13px;
+            box-sizing: border-box;
+            border: 1px solid #DCE2E9;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .login-input:focus {
+            border-color: #D4AF37;
+            box-shadow:
+                0 0 0 3px rgba(212,175,55,.12);
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #D4AF37;
+            color: #142B4A;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .login-button:hover {
+            background: #E8D28A;
+        }
+
+        .login-error {
+            background: #FDECEC;
+            color: #A63D40;
+            padding: 10px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #7A8793;
+            font-size: 11px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="login-wrapper">
+
+    <div class="login-card">
+
+        <div class="login-logo">
+            C
+        </div>
+
+        <h2 class="login-title">
+            CADAYSE GROUP
+        </h2>
+
+        <p class="login-subtitle">
+            Home & Property Services
+        </p>
+
+        {% if form.errors %}
+
+            <div class="login-error">
+                Username ama password-ka waa khalad.
+            </div>
+
+        {% endif %}
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="login-group">
+
+                <label>
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    name="username"
+                    class="login-input"
+                    placeholder="Enter your username"
+                    required
+                    autofocus
+                >
+
+            </div>
+
+            <div class="login-group">
+
+                <label>
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    class="login-input"
+                    placeholder="Enter your password"
+                    required
+                >
+
+            </div>
+
+            <input
+                type="hidden"
+                name="next"
+                value="{{ next }}"
+            >
+
+            <button
+                type="submit"
+                class="login-button"
+            >
+                SIGN IN
+            </button>
+
+        </form>
+
+        <div class="login-footer">
+            © 2026 Cadayse Group
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

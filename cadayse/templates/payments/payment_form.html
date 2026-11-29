@@ -1,0 +1,612 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ title }} | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+{{ title }}
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:20px;">
+
+    <a href="{% url 'payment_list' %}"
+       style="
+       text-decoration:none;
+       color:#7A8793;
+       font-size:13px;
+       ">
+
+        ← Back to Payments
+
+    </a>
+
+</div>
+
+
+<div class="form-card">
+
+    <!-- ==================================================
+         HEADER
+    ================================================== -->
+
+    <div style="
+        border-bottom:1px solid #E5E9EF;
+        padding-bottom:20px;
+        margin-bottom:25px;
+    ">
+
+        <h2 style="
+            color:#142B4A;
+            margin:0;
+        ">
+
+            {{ title }}
+
+        </h2>
+
+        <p style="
+            color:#7A8793;
+            font-size:13px;
+            margin-top:6px;
+        ">
+
+            {% if payment %}
+                Wax ka beddel xogta lacag-bixinta.
+            {% else %}
+                Diiwaangeli lacag-bixin cusub oo Cadayse ah.
+            {% endif %}
+
+        </p>
+
+    </div>
+
+
+    <!-- ==================================================
+         ERRORS
+    ================================================== -->
+
+    {% if form.errors %}
+
+        <div style="
+            background:#FDECEC;
+            border:1px solid #F3CACA;
+            color:#A63D40;
+            padding:14px;
+            border-radius:8px;
+            margin-bottom:20px;
+            font-size:13px;
+        ">
+
+            <strong>
+                Fadlan sax xogta khaldan.
+            </strong>
+
+            {% if form.non_field_errors %}
+
+                <div style="margin-top:8px;">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+
+    <form method="post">
+
+        {% csrf_token %}
+
+
+        <!-- ==================================================
+             CUSTOMER & SERVICE TICKET
+        ================================================== -->
+
+        <div style="
+            margin-bottom:20px;
+            color:#D4AF37;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1px;
+        ">
+
+            CUSTOMER & SERVICE TICKET
+
+        </div>
+
+
+        <div class="form-grid">
+
+
+            <!-- CUSTOMER -->
+
+            <div class="form-group">
+
+                <label>
+                    Customer *
+                </label>
+
+                {{ form.customer }}
+
+                {% if form.customer.errors %}
+
+                    <small style="
+                        display:block;
+                        color:#A63D40;
+                        margin-top:5px;
+                    ">
+
+                        {{ form.customer.errors|striptags }}
+
+                    </small>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- TICKET -->
+
+            <div class="form-group">
+
+                <label>
+                    Service Ticket *
+                </label>
+
+                {{ form.ticket }}
+
+                {% if form.ticket.errors %}
+
+                    <small style="
+                        display:block;
+                        color:#A63D40;
+                        margin-top:5px;
+                    ">
+
+                        {{ form.ticket.errors|striptags }}
+
+                    </small>
+
+                {% endif %}
+
+                <small style="
+                    display:block;
+                    margin-top:6px;
+                    color:#7A8793;
+                    font-size:11px;
+                ">
+
+                    Dooro ticket-ka customer-kan.
+
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================================
+             PAYMENT INFORMATION
+        ================================================== -->
+
+        <div style="
+            margin-top:30px;
+            margin-bottom:20px;
+            color:#D4AF37;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1px;
+        ">
+
+            PAYMENT INFORMATION
+
+        </div>
+
+
+        <div class="form-grid">
+
+
+            <!-- AMOUNT -->
+
+            <div class="form-group">
+
+                <label>
+                    Amount *
+                </label>
+
+                {{ form.amount }}
+
+                {% if form.amount.errors %}
+
+                    <small style="
+                        display:block;
+                        color:#A63D40;
+                        margin-top:5px;
+                    ">
+
+                        {{ form.amount.errors|striptags }}
+
+                    </small>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- PAYMENT METHOD -->
+
+            <div class="form-group">
+
+                <label>
+                    Payment Method *
+                </label>
+
+                {{ form.payment_method }}
+
+                {% if form.payment_method.errors %}
+
+                    <small style="
+                        display:block;
+                        color:#A63D40;
+                        margin-top:5px;
+                    ">
+
+                        {{ form.payment_method.errors|striptags }}
+
+                    </small>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="form-group">
+
+                <label>
+                    Payment Status *
+                </label>
+
+                {{ form.status }}
+
+                {% if form.status.errors %}
+
+                    <small style="
+                        display:block;
+                        color:#A63D40;
+                        margin-top:5px;
+                    ">
+
+                        {{ form.status.errors|striptags }}
+
+                    </small>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- REFERENCE -->
+
+            <div class="form-group">
+
+                <label>
+                    Reference
+                </label>
+
+                {{ form.reference }}
+
+                {% if form.reference.errors %}
+
+                    <small style="
+                        display:block;
+                        color:#A63D40;
+                        margin-top:5px;
+                    ">
+
+                        {{ form.reference.errors|striptags }}
+
+                    </small>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================================
+             NOTES
+        ================================================== -->
+
+        <div style="
+            margin-top:30px;
+            margin-bottom:20px;
+            color:#D4AF37;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1px;
+        ">
+
+            ADDITIONAL INFORMATION
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Notes
+            </label>
+
+            {{ form.notes }}
+
+            {% if form.notes.errors %}
+
+                <small style="
+                    display:block;
+                    color:#A63D40;
+                    margin-top:5px;
+                ">
+
+                    {{ form.notes.errors|striptags }}
+
+                </small>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ==================================================
+             BUTTONS
+        ================================================== -->
+
+        <div style="
+            margin-top:30px;
+            padding-top:20px;
+            border-top:1px solid #E5E9EF;
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+        ">
+
+
+            <a href="{% url 'payment_list' %}"
+               class="btn"
+               style="
+               background:#EEF1F4;
+               color:#142B4A;
+               text-decoration:none;
+               ">
+
+                Cancel
+
+            </a>
+
+
+            <button
+                type="submit"
+                class="btn btn-gold">
+
+                {% if payment %}
+
+                    Save Changes
+
+                {% else %}
+
+                    Record Payment
+
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- ==================================================
+     CUSTOMER → TICKET AJAX
+================================================== -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const customerSelect =
+            document.getElementById(
+                "id_customer"
+            );
+
+        const ticketSelect =
+            document.getElementById(
+                "id_ticket"
+            );
+
+
+        if (
+            !customerSelect ||
+            !ticketSelect
+        ) {
+            return;
+        }
+
+
+        customerSelect.addEventListener(
+            "change",
+            function () {
+
+                const customerId =
+                    this.value;
+
+
+                /*
+                 * Clear current tickets
+                 */
+
+                ticketSelect.innerHTML =
+                    '<option value="">---------</option>';
+
+
+                if (!customerId) {
+
+                    return;
+
+                }
+
+
+                /*
+                 * Show loading option
+                 */
+
+                ticketSelect.innerHTML =
+                    '<option value="">Loading tickets...</option>';
+
+                ticketSelect.disabled = true;
+
+
+                /*
+                 * Get customer's tickets
+                 */
+
+                fetch(
+                    `/services/api/customer/${customerId}/tickets/`
+                )
+
+                .then(
+                    response => {
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                "Failed to load tickets"
+                            );
+
+                        }
+
+                        return response.json();
+
+                    }
+                )
+
+                .then(
+                    data => {
+
+                        /*
+                         * Clear loading option
+                         */
+
+                        ticketSelect.innerHTML =
+                            '<option value="">---------</option>';
+
+
+                        /*
+                         * No tickets
+                         */
+
+                        if (
+                            !data ||
+                            data.length === 0
+                        ) {
+
+                            ticketSelect.innerHTML =
+                                '<option value="">No tickets available</option>';
+
+                            return;
+
+                        }
+
+
+                        /*
+                         * Add tickets
+                         */
+
+                        data.forEach(
+                            ticket => {
+
+                                const option =
+                                    document.createElement(
+                                        "option"
+                                    );
+
+
+                                option.value =
+                                    ticket.id;
+
+
+                                option.textContent =
+                                    ticket.ticket_id
+                                    + " - "
+                                    + ticket.service;
+
+
+                                ticketSelect.appendChild(
+                                    option
+                                );
+
+                            }
+                        );
+
+                    }
+                )
+
+                .catch(
+                    error => {
+
+                        console.error(
+                            error
+                        );
+
+
+                        ticketSelect.innerHTML =
+                            '<option value="">Unable to load tickets</option>';
+
+                    }
+                )
+
+                .finally(
+                    () => {
+
+                        ticketSelect.disabled =
+                            false;
+
+                    }
+                );
+
+            }
+        );
+
+    }
+);
+
+</script>
+
+
+<!-- ==================================================
+     RESPONSIVE STYLE
+================================================== -->
+
+<style>
+
+@media (max-width: 700px) {
+
+    .form-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+}
+
+</style>
+
+
+{% endblock %}

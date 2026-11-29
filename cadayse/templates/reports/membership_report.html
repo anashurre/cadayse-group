@@ -1,0 +1,43 @@
+{% extends "reports/report_base.html" %}
+{% block title %}Membership Report - Cadayse Group{% endblock %}
+{% block page_title %}Membership Report{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:25px;"><h2 style="color:#142B4A;">Membership Report</h2><p style="color:#7A8793;font-size:13px;">Membership status, payment and balance overview</p></div>
+
+<div class="report-grid">
+<div class="card" style="padding:18px;"><small>TOTAL</small><h2>{{ total_memberships }}</h2></div>
+<div class="card" style="padding:18px;"><small>ACTIVE</small><h2 style="color:#2E7D42;">{{ active_memberships }}</h2></div>
+<div class="card" style="padding:18px;"><small>EXPIRED</small><h2 style="color:#A63D40;">{{ expired_memberships }}</h2></div>
+<div class="card" style="padding:18px;"><small>CANCELLED</small><h2>{{ cancelled_memberships }}</h2></div>
+<div class="card" style="padding:18px;"><small>TOTAL AMOUNT</small><h2>${{ total_amount }}</h2></div>
+<div class="card" style="padding:18px;"><small>PAID</small><h2 style="color:#2E7D42;">${{ total_paid }}</h2></div>
+<div class="card" style="padding:18px;"><small>BALANCE</small><h2 style="color:#A63D40;">${{ total_balance }}</h2></div>
+</div>
+
+<div class="card" style="margin-bottom:20px;"><div style="padding:20px;"><form method="get"><div class="report-filter">
+<div class="form-group"><label>Search</label><input name="search" value="{{ search }}" class="form-control" placeholder="Membership, customer or plan"></div>
+<div class="form-group"><label>Status</label><select name="status" class="form-control"><option value="">All</option><option value="pending" {% if status == "pending" %}selected{% endif %}>Pending</option><option value="active" {% if status == "active" %}selected{% endif %}>Active</option><option value="expired" {% if status == "expired" %}selected{% endif %}>Expired</option><option value="cancelled" {% if status == "cancelled" %}selected{% endif %}>Cancelled</option></select></div>
+<div class="form-group"><label>Payment</label><select name="payment_status" class="form-control"><option value="">All</option><option value="unpaid" {% if payment_status == "unpaid" %}selected{% endif %}>Unpaid</option><option value="partial" {% if payment_status == "partial" %}selected{% endif %}>Partially Paid</option><option value="paid" {% if payment_status == "paid" %}selected{% endif %}>Paid</option></select></div>
+<div class="form-group"><label>From Date</label><input type="date" name="date_from" value="{{ date_from }}" class="form-control"></div>
+<div class="form-group"><label>To Date</label><input type="date" name="date_to" value="{{ date_to }}" class="form-control"></div>
+<button class="btn btn-gold">Filter</button><a href="{% url 'membership_report' %}" class="btn" style="background:#EEF1F4;">Clear</a>
+</div></form></div></div>
+
+<div class="card"><div class="card-header"><h3>Membership Records</h3></div><div class="table-container"><table>
+<thead><tr><th>ID</th><th>Customer</th><th>Plan</th><th>Start</th><th>End</th><th>Status</th><th>Payment</th><th>Amount</th><th>Paid</th><th>Balance</th></tr></thead>
+<tbody>{% for m in memberships %}<tr>
+<td>{{ m.membership_id }}</td><td>{{ m.customer.full_name }}</td><td>{{ m.plan.name }}</td><td>{{ m.start_date|date:"d M Y" }}</td><td>{{ m.end_date|date:"d M Y" }}</td>
+<td>{{ m.get_status_display }}</td><td>{{ m.get_payment_status_display }}</td><td>${{ m.amount }}</td><td>${{ m.amount_paid }}</td><td>${{ m.amount|add:"-"|add:m.amount_paid }}</td>
+</tr>{% empty %}<tr><td colspan="10" style="text-align:center;padding:40px;">No memberships found.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+
+<style>
+.report-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.report-filter{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto auto;gap:10px;align-items:end}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1100px){.report-grid{grid-template-columns:repeat(2,1fr)}.report-filter{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.report-grid{grid-template-columns:1fr}.report-filter{grid-template-columns:1fr}.report-filter .btn{width:100%}}
+</style>
+
+{% endblock %}

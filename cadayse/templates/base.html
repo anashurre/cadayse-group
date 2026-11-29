@@ -1,0 +1,306 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+        Cadayse Group
+        {% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<div class="app">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                C
+            </div>
+
+            <div>
+                <h2>CADAYSE</h2>
+                <span>GROUP</span>
+            </div>
+
+        </div>
+
+
+        <div class="brand-line"></div>
+
+
+        <nav>
+
+            <!-- DASHBOARD -->
+
+            <a href="{% url 'dashboard' %}"
+               class="nav-item">
+
+                <span>⌂</span>
+                Dashboard
+
+            </a>
+
+
+            <!-- CUSTOMERS -->
+
+            <a href="{% url 'customer_list' %}"
+               class="nav-item">
+
+                <span>♙</span>
+                Customers
+
+            </a>
+
+
+            <!-- PROPERTIES -->
+
+            <a href="{% url 'property_list' %}"
+               class="nav-item">
+
+                <span>⌂</span>
+                Properties
+
+            </a>
+
+
+            <!-- SERVICES -->
+
+            <div class="nav-section">
+                SERVICES
+            </div>
+
+
+            <a href="{% url 'ticket_list' %}"
+               class="nav-item">
+
+                <span>⚒</span>
+                Service Tickets
+
+            </a>
+
+
+            <a href="{% url 'technician_list' %}"
+               class="nav-item">
+
+                <span>⚙</span>
+                Technicians
+
+            </a>
+
+
+            <!-- SMS NOTIFICATIONS -->
+
+            <a href="{% url 'sms_notification_list' %}"
+               class="nav-item">
+
+                <span>📱</span>
+                SMS Notifications
+
+            </a>
+
+
+            <!-- FINANCE -->
+
+            <div class="nav-section">
+                FINANCE
+            </div>
+
+
+            <a href="{% url 'payment_list' %}"
+               class="nav-item">
+
+                <span>◆</span>
+                Payments
+
+            </a>
+
+
+            <a href="{% url 'membership_list' %}"
+               class="nav-item">
+
+                <span>▣</span>
+                Memberships
+
+            </a>
+
+
+            <!-- REPORTS -->
+
+            <div class="nav-section">
+                REPORTS
+            </div>
+
+
+            <a href="{% url 'report_dashboard' %}"
+               class="nav-item">
+
+                <span>▤</span>
+                Reports
+
+            </a>
+
+        </nav>
+
+
+        <!-- SIDEBAR BOTTOM -->
+
+        <div class="sidebar-bottom">
+
+            <div class="user-mini">
+
+                <div class="avatar">
+
+                    {{ request.user.username|first|upper }}
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        {{ request.user.username }}
+                    </strong>
+
+                    <small>
+                        {{ request.user.role|title }}
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <a href="{% url 'logout' %}"
+               class="logout-btn">
+
+                Logout
+
+            </a>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h3>
+
+                    {% block page_title %}
+                    Dashboard
+                    {% endblock %}
+
+                </h3>
+
+                <p>
+                    Home & Property Services
+                </p>
+
+            </div>
+
+
+            <div class="top-user"
+     style="
+        display:flex;
+        align-items:center;
+        gap:20px;
+     ">
+
+
+   {% if request.user.role == "admin" or request.user.role == "manager" or request.user.role == "staff" or request.user.is_superuser %}
+
+    <a
+        href="{% url 'notification_list' %}"
+        style="
+            position:relative;
+            text-decoration:none;
+            color:#142B4A;
+            font-size:22px;
+            display:flex;
+            align-items:center;
+        "
+        title="Notifications"
+    >
+
+        🔔
+
+        {% if unread_notifications_count > 0 %}
+
+            <span style="
+                position:absolute;
+                top:-8px;
+                right:-10px;
+                min-width:18px;
+                height:18px;
+                padding:0 4px;
+                border-radius:20px;
+                background:#A63D40;
+                color:white;
+                font-size:10px;
+                font-weight:700;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+            ">
+
+                {{ unread_notifications_count }}
+
+            </span>
+
+        {% endif %}
+
+    </a>
+
+{% endif %}
+        </header>
+
+
+
+        <!-- CONTENT -->
+
+        <section class="content">
+
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+<script src="{% static 'js/app.js' %}"></script>
+
+</body>
+
+</html>

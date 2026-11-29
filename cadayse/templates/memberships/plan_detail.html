@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}{{ plan.name }} | Membership Plan | Cadayse Group{% endblock %}
+{% block page_title %}Membership Plan Details{% endblock %}
+
+{% block content %}
+
+<div class="action-bar no-print" style="display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;flex-wrap:wrap;">
+    <a href="{% url 'plan_list' %}" style="text-decoration:none;color:#7A8793;font-size:13px;">
+        ← Back to Membership Plans
+    </a>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        {% if can_edit %}
+            <a href="{% url 'plan_update' plan.pk %}" class="btn btn-gold">Edit Plan</a>
+        {% endif %}
+        {% if can_delete %}
+            <a href="{% url 'plan_delete' plan.pk %}" class="btn" style="background:#FDE8E8;color:#A63D40;">Delete</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="print-header" style="display:none;text-align:center;margin-bottom:25px;">
+    <div class="print-logo" style="width:55px;height:55px;margin:auto;display:flex;align-items:center;justify-content:center;background:#142B4A;color:#D4AF37;border-radius:50%;font-size:25px;font-weight:800;">C</div>
+    <h1 style="margin:10px 0 3px;color:#142B4A;">CADAYSE GROUP</h1>
+    <p style="margin:0;color:#7A8793;font-size:12px;">Home &amp; Property Services</p>
+    <div style="margin-top:12px;font-weight:800;">MEMBERSHIP PLAN DETAILS</div>
+</div>
+
+<div class="card print-card" style="margin-bottom:20px;">
+    <div class="card-header">
+        <div>
+            <h3>{{ plan.name }}</h3>
+            <p style="color:#7A8793;font-size:12px;margin-top:5px;">Membership Plan</p>
+        </div>
+        {% if plan.is_active %}
+            <span class="badge badge-green">ACTIVE</span>
+        {% else %}
+            <span class="badge badge-gray">INACTIVE</span>
+        {% endif %}
+    </div>
+
+    <div style="padding:25px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+            <div>
+                <small style="color:#7A8793;">PRICE</small>
+                <div style="margin-top:5px;color:#142B4A;font-weight:800;font-size:20px;">
+                    ${{ plan.price|floatformat:2 }}
+                </div>
+            </div>
+            <div>
+                <small style="color:#7A8793;">BILLING CYCLE</small>
+                <div style="margin-top:5px;color:#142B4A;font-weight:700;">
+                    {{ plan.get_billing_cycle_display }}
+                </div>
+            </div>
+            <div>
+                <small style="color:#7A8793;">DURATION</small>
+                <div style="margin-top:5px;color:#142B4A;font-weight:700;">
+                    {{ plan.duration_days }} days
+                </div>
+            </div>
+            <div>
+                <small style="color:#7A8793;">CREATED</small>
+                <div style="margin-top:5px;color:#142B4A;font-weight:700;">
+                    {{ plan.created_at|date:"d M Y" }}
+                </div>
+            </div>
+        </div>
+
+        {% if plan.description %}
+            <div style="margin-top:25px;padding-top:20px;border-top:1px solid #E5E9EF;">
+                <small style="color:#7A8793;">DESCRIPTION</small>
+                <p style="margin-top:7px;color:#526173;font-size:13px;line-height:1.7;white-space:pre-line;">{{ plan.description }}</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card print-card">
+    <div class="card-header">
+        <div>
+            <h3>Memberships Using This Plan</h3>
+            <p style="color:#7A8793;font-size:12px;margin-top:4px;">Customers currently or previously enrolled in this plan.</p>
+        </div>
+        <span class="badge" style="background:#EEF1F4;color:#142B4A;">{{ memberships|length }} Memberships</span>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Membership ID</th>
+                    <th>Customer</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for membership in memberships %}
+                    <tr>
+                        <td><strong style="color:#142B4A;">{{ membership.membership_id }}</strong></td>
+                        <td>{{ membership.customer.full_name }}</td>
+                        <td>{{ membership.start_date|date:"d M Y" }}</td>
+                        <td>{{ membership.end_date|date:"d M Y" }}</td>
+                        <td>
+                            {% if membership.status == "active" %}
+                                <span class="badge badge-green">ACTIVE</span>
+                            {% elif membership.status == "cancelled" %}
+                                <span class="badge" style="background:#FDE8E8;color:#A63D40;">CANCELLED</span>
+                            {% else %}
+                                <span class="badge badge-gray">{{ membership.get_status_display|upper }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ membership.get_payment_status_display }}</td>
+                        <td>
+                            <a href="{% url 'membership_detail' membership.pk %}" style="color:#142B4A;text-decoration:none;font-weight:600;">View</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align:center;padding:45px;color:#7A8793;">
+                            No memberships are using this plan yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if delete_confirm %}
+<div class="card no-print" style="margin-top:20px;padding:22px;background:#FDE8E8;border:1px solid #F2B8B5;">
+    <h3 style="color:#A63D40;margin:0 0 8px;">Delete Membership Plan?</h3>
+    <p style="color:#5F6368;font-size:14px;margin:0 0 20px;line-height:1.6;">
+        Are you sure you want to permanently delete <strong>{{ plan.name }}</strong>?
+        This action cannot be undone. If existing memberships use this plan, Django may prevent deletion because the plan is protected.
+    </p>
+    <form method="post" action="{% url 'plan_delete' plan.pk %}" style="display:flex;gap:10px;">
+        {% csrf_token %}
+        <a href="{% url 'plan_detail' plan.pk %}" class="btn" style="background:#EEF1F4;color:#142B4A;text-decoration:none;">Cancel</a>
+        <button type="submit" class="btn" style="background:#A63D40;color:white;border:none;cursor:pointer;">Delete Plan</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="no-print" style="margin-top:20px;display:flex;justify-content:flex-end;">
+    <button type="button" class="btn btn-gold" onclick="window.print()">🖨 Print Plan</button>
+</div>
+
+<style>
+@media(max-width:900px){
+    .print-card > div:last-child > div[style*="grid-template-columns:repeat(4"]{grid-template-columns:repeat(2,1fr) !important;}
+}
+@media(max-width:600px){
+    .print-card > div:last-child > div[style*="grid-template-columns:repeat(4"]{grid-template-columns:1fr !important;}
+}
+@media print{
+    body{background:#fff !important;}
+    .sidebar,.topbar,.no-print{display:none !important;}
+    .main{margin-left:0 !important;width:100% !important;}
+    .content{padding:0 !important;}
+    .print-header{display:block !important;}
+    .card{box-shadow:none !important;}
+    .print-card{border:1px solid #ddd !important;}
+}
+</style>
+
+{% endblock %}

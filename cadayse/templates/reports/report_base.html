@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ report_title }} - Cadayse Group{% endblock %}
+{% block page_title %}{{ report_title }}{% endblock %}
+{% block content %}
+<div style="margin-bottom:25px;">
+    <h2 style="color:#142B4A;margin-bottom:5px;">{{ report_title }}</h2>
+    <p style="color:#7A8793;font-size:13px;">Cadayse Group detailed report</p>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+    <div style="padding:20px;">
+        <form method="get">
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto auto;gap:12px;align-items:end;">
+                {% block filters %}{% endblock %}
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block summary %}{% endblock %}
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>{{ table_title }}</h3>
+            <p style="font-size:12px;color:#7A8793;margin-top:4px;">
+                {{ rows_count }} record(s) found
+            </p>
+        </div>
+    </div>
+    <div class="table-container">
+        <table>
+            {% block table %}{% endblock %}
+        </table>
+    </div>
+</div>
+
+<style>
+@media(max-width:900px){
+    .card form > div{grid-template-columns:1fr !important;}
+}
+</style>
+{% endblock %}

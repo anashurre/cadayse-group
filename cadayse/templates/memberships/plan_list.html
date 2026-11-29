@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+
+{% block title %}
+Membership Plans | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Membership Plans
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:15px;
+        flex-wrap:wrap;
+    ">
+
+        <div>
+            <h2 style="
+                color:#142B4A;
+                margin:0 0 5px;
+            ">
+                Membership Plans
+            </h2>
+
+            <p style="
+                color:#7A8793;
+                font-size:13px;
+                margin:0;
+            ">
+                Manage Cadayse Group membership plans and pricing.
+            </p>
+        </div>
+
+        {% if request.user.is_superuser or request.user.role in "admin manager staff" %}
+            <a href="{% url 'plan_create' %}"
+               class="btn btn-gold">
+                + Add Plan
+            </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- FILTER CARD -->
+
+<div class="card" style="margin-bottom:20px;">
+
+    <div style="padding:20px;">
+
+        <form method="get"
+              style="
+                display:grid;
+                grid-template-columns:2fr 1fr auto auto;
+                gap:10px;
+                align-items:end;
+              ">
+
+            <div class="form-group">
+
+                <label>
+                    Search
+                </label>
+
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    class="form-control"
+                    placeholder="Search plan name or description..."
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Status
+                </label>
+
+                <select name="status"
+                        class="form-control">
+
+                    <option value="">
+                        All Status
+                    </option>
+
+                    <option value="active"
+                        {% if status == "active" %}
+                            selected
+                        {% endif %}>
+                        Active
+                    </option>
+
+                    <option value="inactive"
+                        {% if status == "inactive" %}
+                            selected
+                        {% endif %}>
+                        Inactive
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="btn btn-gold">
+
+                Filter
+
+            </button>
+
+
+            {% if search or status %}
+
+                <a href="{% url 'plan_list' %}"
+                   class="btn"
+                   style="
+                       background:#EEF1F4;
+                       color:#142B4A;
+                   ">
+
+                    Clear
+
+                </a>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- PLANS -->
+
+<div class="card">
+
+    <div class="card-header">
+
+        <div>
+
+            <h3>
+                Membership Plans
+            </h3>
+
+            <p style="
+                color:#7A8793;
+                font-size:12px;
+                margin-top:4px;
+            ">
+                Available membership packages
+            </p>
+
+        </div>
+
+        <span class="badge"
+              style="
+                  background:#EEF1F4;
+                  color:#142B4A;
+              ">
+
+            {{ plans|length }} Plans
+
+        </span>
+
+    </div>
+
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Plan</th>
+                    <th>Price</th>
+                    <th>Billing Cycle</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for plan in plans %}
+
+                    <tr>
+
+                        <!-- PLAN -->
+
+                        <td>
+
+                            <strong style="
+                                color:#142B4A;
+                            ">
+
+                                {{ plan.name }}
+
+                            </strong>
+
+                            {% if plan.description %}
+
+                                <div style="
+                                    color:#7A8793;
+                                    font-size:11px;
+                                    margin-top:4px;
+                                    max-width:280px;
+                                ">
+
+                                    {{ plan.description|truncatechars:80 }}
+
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- PRICE -->
+
+                        <td>
+
+                            <strong style="
+                                color:#142B4A;
+                            ">
+
+                                ${{ plan.price|floatformat:2 }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- BILLING -->
+
+                        <td>
+
+                            <span class="badge"
+                                  style="
+                                      background:#EEF1F4;
+                                      color:#142B4A;
+                                  ">
+
+                                {{ plan.get_billing_cycle_display }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- DURATION -->
+
+                        <td>
+
+                            {{ plan.duration_days }} days
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            {% if plan.is_active %}
+
+                                <span class="badge badge-green">
+                                    ACTIVE
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-gray">
+                                    INACTIVE
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- CREATED -->
+
+                        <td>
+
+                            {{ plan.created_at|date:"d M Y" }}
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <div style="
+                                display:flex;
+                                gap:10px;
+                                align-items:center;
+                                flex-wrap:wrap;
+                            ">
+
+                                <a href="{% url 'plan_detail' plan.pk %}"
+                                   style="
+                                       color:#142B4A;
+                                       text-decoration:none;
+                                       font-weight:600;
+                                   ">
+
+                                    View
+
+                                </a>
+
+
+                                {% if request.user.is_superuser or request.user.role == "admin" or request.user.role == "manager" or request.user.role == "staff" %}
+
+                                    <a href="{% url 'plan_update' plan.pk %}"
+                                       style="
+                                           color:#D4AF37;
+                                           text-decoration:none;
+                                           font-weight:600;
+                                       ">
+
+                                        Edit
+
+                                    </a>
+
+                                {% endif %}
+
+
+                                {% if request.user.is_superuser or request.user.role == "admin" %}
+
+                                    <a href="{% url 'plan_delete' plan.pk %}"
+                                       style="
+                                           color:#A63D40;
+                                           text-decoration:none;
+                                           font-weight:600;
+                                       ">
+
+                                        Delete
+
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            style="
+                                text-align:center;
+                                padding:60px 20px;
+                                color:#7A8793;
+                            ">
+
+                            <div style="
+                                font-size:35px;
+                                margin-bottom:10px;
+                            ">
+                                ▣
+                            </div>
+
+                            <strong style="
+                                display:block;
+                                color:#142B4A;
+                                margin-bottom:5px;
+                            ">
+                                No Membership Plans Found
+                            </strong>
+
+                            <span style="font-size:12px;">
+                                Create your first membership plan to get started.
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- RESPONSIVE -->
+
+<style>
+
+@media(max-width:850px){
+
+    form[method="get"]{
+        grid-template-columns:1fr !important;
+    }
+
+    form[method="get"] .btn{
+        width:100%;
+        text-align:center;
+    }
+
+}
+
+</style>
+
+{% endblock %}

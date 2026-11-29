@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+
+{% block title %}
+Technicians | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Technicians
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <!-- HEADER -->
+    <div class="card-header">
+
+        <div>
+            <h3>Technicians</h3>
+
+            <p style="
+                font-size:12px;
+                color:#7A8793;
+                margin-top:4px;
+            ">
+                Maamul shaqaalaha farsamada ee Cadayse
+            </p>
+        </div>
+
+        {% if user.is_superuser or user.role == "admin" or user.role == "manager" or user.role == "staff" %}
+        <a
+            href="{% url 'technician_create' %}"
+            class="btn btn-gold"
+        >
+            + Add Technician
+        </a>
+        {% endif %}
+
+    </div>
+
+
+    <!-- FILTERS -->
+    <div style="padding:20px;">
+
+        <form
+            method="get"
+            style="
+                display:grid;
+                grid-template-columns:2fr 1fr 1fr auto;
+                gap:10px;
+                margin-bottom:20px;
+            "
+        >
+
+            <!-- SEARCH -->
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="form-control"
+                placeholder="Search technician..."
+            >
+
+
+            <!-- SPECIALIZATION -->
+
+            <select
+                name="specialization"
+                class="form-control"
+            >
+
+                <option value="">
+                    All Specializations
+                </option>
+
+                <option
+                    value="electrical"
+                    {% if specialization == "electrical" %}
+                        selected
+                    {% endif %}
+                >
+                    Electrical
+                </option>
+
+                <option
+                    value="plumbing"
+                    {% if specialization == "plumbing" %}
+                        selected
+                    {% endif %}
+                >
+                    Plumbing
+                </option>
+
+                <option
+                    value="ac_cooling"
+                    {% if specialization == "ac_cooling" %}
+                        selected
+                    {% endif %}
+                >
+                    AC & Cooling
+                </option>
+
+                <option
+                    value="carpentry"
+                    {% if specialization == "carpentry" %}
+                        selected
+                    {% endif %}
+                >
+                    Carpentry
+                </option>
+
+                <option
+                    value="painting"
+                    {% if specialization == "painting" %}
+                        selected
+                    {% endif %}
+                >
+                    Painting
+                </option>
+
+                <option
+                    value="masonry"
+                    {% if specialization == "masonry" %}
+                        selected
+                    {% endif %}
+                >
+                    Masonry
+                </option>
+
+                <option
+                    value="doors_locks"
+                    {% if specialization == "doors_locks" %}
+                        selected
+                    {% endif %}
+                >
+                    Doors & Locks
+                </option>
+
+                <option
+                    value="general"
+                    {% if specialization == "general" %}
+                        selected
+                    {% endif %}
+                >
+                    General Maintenance
+                </option>
+
+                <option
+                    value="emergency"
+                    {% if specialization == "emergency" %}
+                        selected
+                    {% endif %}
+                >
+                    Emergency Service
+                </option>
+
+            </select>
+
+
+            <!-- STATUS -->
+
+            <select
+                name="status"
+                class="form-control"
+            >
+
+                <option value="">
+                    All Status
+                </option>
+
+                <option
+                    value="available"
+                    {% if status == "available" %}
+                        selected
+                    {% endif %}
+                >
+                    Available
+                </option>
+
+                <option
+                    value="busy"
+                    {% if status == "busy" %}
+                        selected
+                    {% endif %}
+                >
+                    Busy
+                </option>
+
+                <option
+                    value="off_duty"
+                    {% if status == "off_duty" %}
+                        selected
+                    {% endif %}
+                >
+                    Off Duty
+                </option>
+
+            </select>
+
+
+            <!-- FILTER BUTTON -->
+
+            <button
+                type="submit"
+                class="btn btn-gold"
+            >
+                Filter
+            </button>
+
+        </form>
+
+
+        <!-- TABLE -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Technician</th>
+
+                        <th>Phone</th>
+
+                        <th>Specialization</th>
+
+                        <th>Status</th>
+
+                        <th>Joined</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for technician in technicians %}
+
+                    <tr>
+
+                        <!-- ID -->
+
+                        <td>
+
+                            <strong style="
+                                color:#D4AF37;
+                            ">
+
+                                {{ technician.technician_id }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- NAME -->
+
+                        <td>
+
+                            <strong style="
+                                color:#142B4A;
+                            ">
+
+                                {{ technician.full_name }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- PHONE -->
+
+                        <td>
+
+                            {{ technician.phone }}
+
+                        </td>
+
+
+                        <!-- SPECIALIZATION -->
+
+                        <td>
+
+                            {{ technician.get_specialization_display }}
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            {% if technician.status == "available" %}
+
+                                <span class="badge badge-green">
+
+                                    AVAILABLE
+
+                                </span>
+
+                            {% elif technician.status == "busy" %}
+
+                                <span
+                                    class="badge"
+                                    style="
+                                        background:#FFF3CD;
+                                        color:#856404;
+                                    "
+                                >
+
+                                    BUSY
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-gray">
+
+                                    OFF DUTY
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- JOINED -->
+
+                        <td>
+
+                            {{ technician.created_at|date:"d M Y" }}
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <a
+                                href="{% url 'technician_detail' technician.pk %}"
+                                style="
+                                    color:#142B4A;
+                                    text-decoration:none;
+                                    font-weight:600;
+                                "
+                            >
+                                View
+                            </a>
+
+                            {% if user.is_superuser or user.role == "admin" or user.role == "manager" or user.role == "staff" %}
+                            &nbsp; | &nbsp;
+
+                            <a
+                                href="{% url 'technician_update' technician.pk %}"
+                                style="
+                                    color:#D4AF37;
+                                    text-decoration:none;
+                                    font-weight:600;
+                                "
+                            >
+                                Edit
+                            </a>
+                            {% endif %}
+
+                            {% if can_delete %}
+                            &nbsp; | &nbsp;
+
+                            <a
+                                href="{% url 'technician_delete' technician.pk %}"
+                                style="
+                                    color:#A63D40;
+                                    text-decoration:none;
+                                    font-weight:600;
+                                "
+                            >
+                                Delete
+                            </a>
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="7"
+                            style="
+                                text-align:center;
+                                padding:50px;
+                                color:#7A8793;
+                            "
+                        >
+
+                            <div style="
+                                font-size:35px;
+                                margin-bottom:12px;
+                            ">
+                                👨‍🔧
+                            </div>
+
+                            <strong style="
+                                color:#142B4A;
+                            ">
+                                No technicians found
+                            </strong>
+
+                            <p style="
+                                font-size:12px;
+                                margin-top:6px;
+                            ">
+                                Add your first technician.
+                            </p>
+
+                            <div style="
+                                margin-top:15px;
+                            ">
+
+                                {% if user.is_superuser or user.role == "admin" or user.role == "manager" or user.role == "staff" %}
+                                <a
+                                    href="{% url 'technician_create' %}"
+                                    class="btn btn-gold"
+                                >
+                                    + Add First Technician
+                                </a>
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

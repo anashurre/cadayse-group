@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ title }} | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+{{ title }}
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:20px;">
+
+    <a href="{% url 'customer_list' %}"
+       style="
+       text-decoration:none;
+       color:#7A8793;
+       font-size:13px;
+       ">
+        ← Back to Customers
+    </a>
+
+</div>
+
+
+<div class="form-card">
+
+    <div style="
+        border-bottom:1px solid #E5E9EF;
+        padding-bottom:20px;
+        margin-bottom:25px;
+    ">
+
+        <h2 style="
+            color:#142B4A;
+            margin-bottom:5px;
+        ">
+            {{ title }}
+        </h2>
+
+        <p style="
+            color:#7A8793;
+            font-size:13px;
+        ">
+            Geli xogta macaamilka Cadayse Group.
+        </p>
+
+    </div>
+
+
+    {% if form.errors %}
+
+        <div style="
+            background:#FDECEC;
+            color:#A63D40;
+            padding:12px 15px;
+            border-radius:8px;
+            margin-bottom:20px;
+            font-size:13px;
+        ">
+
+            Fadlan sax xogta khaldan ee hoos ku qoran.
+
+        </div>
+
+    {% endif %}
+
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+
+            <!-- FULL NAME -->
+
+            <div class="form-group">
+
+                <label>
+                    Full Name *
+                </label>
+
+                {{ form.full_name }}
+
+                {% if form.full_name.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.full_name.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- PHONE -->
+
+            <div class="form-group">
+
+                <label>
+                    Phone *
+                </label>
+
+                {{ form.phone }}
+
+                {% if form.phone.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.phone.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- WHATSAPP -->
+
+            <div class="form-group">
+
+                <label>
+                    WhatsApp
+                </label>
+
+                {{ form.whatsapp }}
+
+            </div>
+
+
+            <!-- EMAIL -->
+
+            <div class="form-group">
+
+                <label>
+                    Email
+                </label>
+
+                {{ form.email }}
+
+            </div>
+
+
+            <!-- CUSTOMER TYPE -->
+
+            <div class="form-group">
+
+                <label>
+                    Customer Type *
+                </label>
+
+                {{ form.customer_type }}
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="form-group">
+
+                <label>
+                    Status
+                </label>
+
+                {{ form.status }}
+
+            </div>
+
+
+            <!-- ADDRESS -->
+
+            <div class="form-group full">
+
+                <label>
+                    Address / Area
+                </label>
+
+                {{ form.address }}
+
+            </div>
+
+
+            <!-- NOTES -->
+
+            <div class="form-group full">
+
+                <label>
+                    Notes
+                </label>
+
+                {{ form.notes }}
+
+            </div>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+
+        <div style="
+            margin-top:30px;
+            padding-top:20px;
+            border-top:1px solid #E5E9EF;
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+        ">
+
+            <a href="{% url 'customer_list' %}"
+               class="btn"
+               style="
+               background:#EEF1F4;
+               color:#142B4A;
+               ">
+
+                Cancel
+
+            </a>
+
+
+            <button
+                type="submit"
+                class="btn btn-gold">
+
+                {% if "Edit" in title %}
+                    Save Changes
+                {% else %}
+                    Save Customer
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

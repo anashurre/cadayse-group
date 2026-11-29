@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ title }} - Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+{{ title }}
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+    <h2 style="color:#142B4A;margin-bottom:5px;">
+        {{ title }}
+    </h2>
+
+    <p style="color:#7A8793;font-size:13px;">
+        Create or update customer membership
+    </p>
+</div>
+
+<div class="form-card">
+
+    {% if renew_error %}
+        <div style="
+            background:#FDE8E8;
+            color:#A63D40;
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:20px;
+            font-size:13px;
+        ">
+            {{ renew_error }}
+        </div>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+        <div style="
+            background:#FDE8E8;
+            color:#A63D40;
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:20px;
+            font-size:13px;
+        ">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <form method="POST" id="membershipForm">
+        {% csrf_token %}
+
+        <!-- MEMBERSHIP TYPE -->
+        <div style="margin-bottom:25px;">
+
+            <label style="
+                display:block;
+                color:#142B4A;
+                font-size:12px;
+                font-weight:700;
+                margin-bottom:10px;
+            ">
+                Membership Type
+            </label>
+
+            <input
+                type="hidden"
+                name="membership_type"
+                id="membershipType"
+                value="new"
+            >
+
+            <div style="
+                display:grid;
+                grid-template-columns:1fr 1fr;
+                gap:12px;
+            ">
+
+                <button
+                    type="button"
+                    id="newTypeBtn"
+                    onclick="setMembershipType('new')"
+                    style="
+                        text-align:left;
+                        padding:15px;
+                        border:1px solid #DCE2E9;
+                        border-radius:10px;
+                        background:#fff;
+                        cursor:pointer;
+                    "
+                >
+                    <strong style="color:#142B4A;">
+                        🆕 New Membership
+                    </strong>
+
+                    <small style="
+                        display:block;
+                        color:#7A8793;
+                        margin-top:5px;
+                    ">
+                        Create a new membership
+                    </small>
+                </button>
+
+                <button
+                    type="button"
+                    id="renewTypeBtn"
+                    onclick="setMembershipType('renew')"
+                    style="
+                        text-align:left;
+                        padding:15px;
+                        border:1px solid #DCE2E9;
+                        border-radius:10px;
+                        background:#fff;
+                        cursor:pointer;
+                    "
+                >
+                    <strong style="color:#142B4A;">
+                        🔄 Renew Existing
+                    </strong>
+
+                    <small style="
+                        display:block;
+                        color:#7A8793;
+                        margin-top:5px;
+                    ">
+                        Renew an existing membership
+                    </small>
+                </button>
+
+            </div>
+        </div>
+
+
+        <!-- RENEW EXISTING -->
+        <div id="renewSection" style="display:none;margin-bottom:25px;">
+
+            <div style="
+                background:#FFFBEA;
+                border:1px solid #D4AF37;
+                padding:15px;
+                border-radius:10px;
+                margin-bottom:15px;
+            ">
+
+                <strong style="color:#142B4A;">
+                    🔄 Renew Existing Membership
+                </strong>
+
+                <p style="
+                    color:#7A8793;
+                    font-size:12px;
+                    margin:5px 0 0;
+                ">
+                    Select the membership you want to renew.
+                </p>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="existingMembership">
+                    Existing Membership
+                </label>
+
+                <select
+                    name="existing_membership"
+                    id="existingMembership"
+                    class="form-control"
+                >
+
+                    <option value="">
+                        - Select membership -
+                    </option>
+
+                    {% for item in existing_memberships %}
+
+                        <option value="{{ item.pk }}">
+                            {{ item.membership_id }}
+                            -
+                            {{ item.customer.full_name }}
+                            -
+                            {{ item.plan.name }}
+                            -
+                            Ends {{ item.end_date|date:"d M Y" }}
+                        </option>
+
+                    {% empty %}
+
+                        <option value="">
+                            No existing memberships found
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- NEW MEMBERSHIP FIELDS -->
+        <div id="newSection">
+
+            <div class="form-grid">
+
+                <!-- CUSTOMER -->
+                <div class="form-group">
+
+                    <label for="{{ form.customer.id_for_label }}">
+                        Customer
+                    </label>
+
+                    {{ form.customer }}
+
+                    {% if form.customer.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.customer.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PLAN -->
+                <div class="form-group">
+
+                    <label for="{{ form.plan.id_for_label }}">
+                        Membership Plan
+                    </label>
+
+                    {{ form.plan }}
+
+                    {% if form.plan.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.plan.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- START DATE -->
+                <div class="form-group">
+
+                    <label for="{{ form.start_date.id_for_label }}">
+                        Start Date
+                    </label>
+
+                    {{ form.start_date }}
+
+                    {% if form.start_date.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.start_date.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- END DATE -->
+                <div class="form-group">
+
+                    <label for="{{ form.end_date.id_for_label }}">
+                        End Date
+                    </label>
+
+                    {{ form.end_date }}
+
+                    {% if form.end_date.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.end_date.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- STATUS -->
+                <div class="form-group">
+
+                    <label for="{{ form.status.id_for_label }}">
+                        Membership Status
+                    </label>
+
+                    {{ form.status }}
+
+                    {% if form.status.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.status.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PAYMENT STATUS -->
+                <div class="form-group">
+
+                    <label for="{{ form.payment_status.id_for_label }}">
+                        Payment Status
+                    </label>
+
+                    {{ form.payment_status }}
+
+                    {% if form.payment_status.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.payment_status.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- AMOUNT PAID -->
+                <div class="form-group">
+
+                    <label for="{{ form.amount_paid.id_for_label }}">
+                        Amount Paid
+                    </label>
+
+                    {{ form.amount_paid }}
+
+                    {% if form.amount_paid.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.amount_paid.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- AUTO RENEW -->
+                <div class="form-group">
+
+                    <label>Auto Renew</label>
+
+                    <div style="
+                        display:flex;
+                        align-items:center;
+                        gap:10px;
+                        min-height:42px;
+                    ">
+                        {{ form.auto_renew }}
+
+                        <span style="
+                            color:#263238;
+                            font-size:13px;
+                        ">
+                            Automatically renew this membership
+                        </span>
+                    </div>
+
+                    {% if form.auto_renew.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.auto_renew.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- NOTES -->
+                <div class="form-group full">
+
+                    <label for="{{ form.notes.id_for_label }}">
+                        Notes
+                    </label>
+
+                    {{ form.notes }}
+
+                    {% if form.notes.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.notes.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+        <div style="
+            margin-top:25px;
+            padding-top:20px;
+            border-top:1px solid #E5E9EF;
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+        ">
+
+            <a
+                href="{% if membership %}{% url 'membership_detail' membership.pk %}{% else %}{% url 'membership_list' %}{% endif %}"
+                class="btn"
+                style="
+                    background:#EEF1F4;
+                    color:#142B4A;
+                "
+            >
+                Cancel
+            </a>
+
+            <button
+                type="submit"
+                id="submitButton"
+                class="btn btn-gold"
+            >
+                Create Membership
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+function setMembershipType(type) {
+
+    const typeInput = document.getElementById("membershipType");
+    const newSection = document.getElementById("newSection");
+    const renewSection = document.getElementById("renewSection");
+
+    const newButton = document.getElementById("newTypeBtn");
+    const renewButton = document.getElementById("renewTypeBtn");
+
+    const submitButton = document.getElementById("submitButton");
+
+    typeInput.value = type;
+
+    if (type === "renew") {
+
+        newSection.style.display = "none";
+        renewSection.style.display = "block";
+
+        renewButton.style.background = "#FFFBEA";
+        renewButton.style.border = "2px solid #D4AF37";
+
+        newButton.style.background = "#FFFFFF";
+        newButton.style.border = "1px solid #DCE2E9";
+
+        submitButton.textContent = "Continue to Renewal";
+
+    } else {
+
+        newSection.style.display = "block";
+        renewSection.style.display = "none";
+
+        newButton.style.background = "#FFFBEA";
+        newButton.style.border = "2px solid #D4AF37";
+
+        renewButton.style.background = "#FFFFFF";
+        renewButton.style.border = "1px solid #DCE2E9";
+
+        submitButton.textContent =
+            "{% if membership %}Save Changes{% else %}Create Membership{% endif %}";
+    }
+}
+
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const typeInput = document.getElementById("membershipType");
+
+    if (typeInput && typeInput.value === "renew") {
+        setMembershipType("renew");
+    } else {
+        setMembershipType("new");
+    }
+
+});
+</script>
+
+{% endblock %}

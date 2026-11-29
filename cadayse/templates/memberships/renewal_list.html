@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}
+Renewal History - Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Renewal History
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+    <h2 style="color:#142B4A;margin-bottom:5px;">
+        Renewal History
+    </h2>
+    <p style="color:#7A8793;font-size:13px;">
+        View all membership renewals
+    </p>
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <div>
+            <h3>Membership Renewal History</h3>
+        </div>
+
+        <span class="badge badge-gray">
+            {{ renewals|length }} Records
+        </span>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Renewal ID</th>
+                    <th>Membership</th>
+                    <th>Customer</th>
+                    <th>Previous End</th>
+                    <th>New Start</th>
+                    <th>New End</th>
+                    <th>Amount</th>
+                    <th>Paid</th>
+                    <th>Payment Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for renewal in renewals %}
+                <tr>
+                    <td>
+                        <strong style="color:#142B4A;">
+                            {{ renewal.renewal_id }}
+                        </strong>
+                    </td>
+                    <td>{{ renewal.membership.membership_id }}</td>
+                    <td>{{ renewal.membership.customer.full_name }}</td>
+                    <td>{{ renewal.previous_end_date|date:"d M Y" }}</td>
+                    <td>{{ renewal.new_start_date|date:"d M Y" }}</td>
+                    <td>{{ renewal.new_end_date|date:"d M Y" }}</td>
+                    <td>{{ renewal.amount }}</td>
+                    <td>{{ renewal.amount_paid }}</td>
+                    <td>
+                        {% if renewal.payment_status == "paid" %}
+                            <span class="badge badge-green">Paid</span>
+                        {% elif renewal.payment_status == "partial" %}
+                            <span class="badge" style="background:#FFF4D6;color:#8A6800;">
+                                Partially Paid
+                            </span>
+                        {% else %}
+                            <span class="badge" style="background:#FDE8E8;color:#A63D40;">
+                                Unpaid
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>{{ renewal.created_at|date:"d M Y" }}</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="10" style="text-align:center;padding:45px 20px;color:#7A8793;">
+                        <div style="font-size:30px;margin-bottom:10px;">↻</div>
+                        <strong style="display:block;color:#142B4A;margin-bottom:5px;">
+                            No Renewal History
+                        </strong>
+                        <span style="font-size:12px;">
+                            No membership renewals have been recorded yet.
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

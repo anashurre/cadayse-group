@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | Cadayse Group{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:20px;">
+    <a href="{% if plan %}{% url 'plan_detail' plan.pk %}{% else %}{% url 'plan_list' %}{% endif %}"
+       style="text-decoration:none;color:#7A8793;font-size:13px;">
+        ← Back to Membership Plans
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div style="border-bottom:1px solid #E5E9EF;padding-bottom:20px;margin-bottom:25px;">
+        <h2 style="color:#142B4A;margin:0;">{{ title }}</h2>
+        <p style="color:#7A8793;font-size:13px;margin-top:6px;">
+            Create or update a membership plan for Cadayse Group.
+        </p>
+    </div>
+
+    {% if form.non_field_errors %}
+        <div style="background:#FDECEC;color:#A63D40;padding:12px;border-radius:8px;margin-bottom:20px;font-size:13px;">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Plan Name *</label>
+                {{ form.name }}
+                {% if form.name.errors %}<small style="color:#A63D40;">{{ form.name.errors|striptags }}</small>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.price.id_for_label }}">Price *</label>
+                {{ form.price }}
+                {% if form.price.errors %}<small style="color:#A63D40;">{{ form.price.errors|striptags }}</small>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.billing_cycle.id_for_label }}">Billing Cycle *</label>
+                {{ form.billing_cycle }}
+                {% if form.billing_cycle.errors %}<small style="color:#A63D40;">{{ form.billing_cycle.errors|striptags }}</small>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.duration_days.id_for_label }}">Duration (Days) *</label>
+                {{ form.duration_days }}
+                {% if form.duration_days.errors %}<small style="color:#A63D40;">{{ form.duration_days.errors|striptags }}</small>{% endif %}
+            </div>
+
+            <div class="form-group full">
+                <label for="{{ form.description.id_for_label }}">Description</label>
+                {{ form.description }}
+                {% if form.description.errors %}<small style="color:#A63D40;">{{ form.description.errors|striptags }}</small>{% endif %}
+            </div>
+
+            <div class="form-group full">
+                <label style="display:flex;align-items:center;gap:9px;cursor:pointer;">
+                    {{ form.is_active }}
+                    <span>Active Plan</span>
+                </label>
+                <small style="color:#7A8793;font-size:11px;">
+                    Active plans can be selected when creating memberships.
+                </small>
+                {% if form.is_active.errors %}<small style="color:#A63D40;">{{ form.is_active.errors|striptags }}</small>{% endif %}
+            </div>
+
+        </div>
+
+        <div style="margin-top:30px;padding-top:20px;border-top:1px solid #E5E9EF;display:flex;justify-content:flex-end;gap:10px;">
+            <a href="{% if plan %}{% url 'plan_detail' plan.pk %}{% else %}{% url 'plan_list' %}{% endif %}"
+               class="btn"
+               style="background:#EEF1F4;color:#142B4A;text-decoration:none;">
+                Cancel
+            </a>
+            <button type="submit" class="btn btn-gold">
+                {% if plan %}Save Changes{% else %}Create Plan{% endif %}
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ title }} | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+{{ title }}
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:20px;">
+
+    <a href="{% url 'property_list' %}"
+       style="
+       text-decoration:none;
+       color:#7A8793;
+       font-size:13px;
+       ">
+        ← Back to Properties
+    </a>
+
+</div>
+
+
+<div class="form-card">
+
+    <div style="
+        border-bottom:1px solid #E5E9EF;
+        padding-bottom:20px;
+        margin-bottom:25px;
+    ">
+
+        <h2 style="color:#142B4A;">
+            {{ title }}
+        </h2>
+
+        <p style="
+            color:#7A8793;
+            font-size:13px;
+            margin-top:5px;
+        ">
+            Ku dar guri ama hanti cusub oo Cadayse maamusho.
+        </p>
+
+    </div>
+
+
+    {% if form.errors %}
+
+        <div style="
+            background:#FDECEC;
+            color:#A63D40;
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:20px;
+            font-size:13px;
+        ">
+            Fadlan sax xogta khaldan.
+        </div>
+
+    {% endif %}
+
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+
+            <div class="form-group">
+
+                <label>
+                    Customer *
+                </label>
+
+                {{ form.customer }}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Property Name *
+                </label>
+
+                {{ form.property_name }}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Property Type *
+                </label>
+
+                {{ form.property_type }}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Area
+                </label>
+
+                {{ form.area }}
+
+            </div>
+
+
+            <div class="form-group full">
+
+                <label>
+                    Address *
+                </label>
+
+                {{ form.address }}
+
+            </div>
+
+
+            <div class="form-group full">
+
+                <label>
+                    Description
+                </label>
+
+                {{ form.description }}
+
+            </div>
+
+
+        </div>
+
+
+        <div style="
+            margin-top:30px;
+            padding-top:20px;
+            border-top:1px solid #E5E9EF;
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+        ">
+
+            <a href="{% url 'property_list' %}"
+               class="btn"
+               style="
+               background:#EEF1F4;
+               color:#142B4A;
+               ">
+                Cancel
+            </a>
+
+            <button
+                type="submit"
+                class="btn btn-gold">
+
+                Save Property
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

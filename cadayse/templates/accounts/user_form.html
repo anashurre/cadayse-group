@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | Cadayse Group{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+    <h2 style="color:#142B4A;margin-bottom:5px;">{{ title }}</h2>
+    <p style="color:#7A8793;font-size:13px;">
+        Create or update a Cadayse system user
+    </p>
+</div>
+
+<div class="form-card">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div style="background:#FDE8E8;color:#A63D40;padding:12px;border-radius:8px;margin-bottom:20px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+
+            {% for field in form %}
+
+                <div class="form-group {% if field.name == 'new_password' %}full{% endif %}">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small style="display:block;color:#7A8793;margin-top:5px;">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <small style="display:block;color:#A63D40;margin-top:5px;">
+                            {{ field.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div style="
+            margin-top:25px;
+            padding-top:20px;
+            border-top:1px solid #E5E9EF;
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+        ">
+
+            <a href="{% if managed_user %}{% url 'user_detail' managed_user.pk %}{% else %}{% url 'user_list' %}{% endif %}"
+               class="btn"
+               style="background:#EEF1F4;color:#142B4A;text-decoration:none;">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-gold">
+                {% if managed_user %}
+                    Save Changes
+                {% else %}
+                    Create User
+                {% endif %}
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

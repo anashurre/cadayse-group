@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ title }} | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+{{ title }}
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:20px;">
+
+    <a href="{% url 'technician_list' %}"
+       style="
+       text-decoration:none;
+       color:#7A8793;
+       font-size:13px;
+       ">
+
+        ← Back to Technicians
+
+    </a>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-header">
+
+        <div>
+
+            <h3 style="margin:0;">
+                {{ title }}
+            </h3>
+
+            <p style="
+                color:#7A8793;
+                font-size:12px;
+                margin-top:5px;
+            ">
+
+                Ku dar ama wax ka beddel xogta technician-ka.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div style="padding:25px;">
+
+        {% if form.errors %}
+
+            <div style="
+                background:#FDECEC;
+                color:#A63D40;
+                padding:14px;
+                border-radius:8px;
+                margin-bottom:20px;
+                font-size:13px;
+            ">
+
+                Fadlan hubi xogta aad gelisay.
+
+            </div>
+
+        {% endif %}
+
+
+        <form method="post">
+
+            {% csrf_token %}
+
+
+            <!-- PERSONAL INFORMATION -->
+
+            <div style="
+                color:#D4AF37;
+                font-size:11px;
+                font-weight:800;
+                letter-spacing:1px;
+                margin-bottom:18px;
+            ">
+
+                PERSONAL INFORMATION
+
+            </div>
+
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>
+                        Full Name *
+                    </label>
+
+                    {{ form.full_name }}
+
+                    {% if form.full_name.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.full_name.errors|striptags }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Phone *
+                    </label>
+
+                    {{ form.phone }}
+
+                    {% if form.phone.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.phone.errors|striptags }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- PROFESSIONAL INFORMATION -->
+
+            <div style="
+                color:#D4AF37;
+                font-size:11px;
+                font-weight:800;
+                letter-spacing:1px;
+                margin-top:30px;
+                margin-bottom:18px;
+            ">
+
+                PROFESSIONAL INFORMATION
+
+            </div>
+
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>
+                        Specialization *
+                    </label>
+
+                    {{ form.specialization }}
+
+                    {% if form.specialization.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.specialization.errors|striptags }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Status *
+                    </label>
+
+                    {{ form.status }}
+
+                    {% if form.status.errors %}
+                        <small style="color:#A63D40;">
+                            {{ form.status.errors|striptags }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ADDRESS -->
+
+            <div style="
+                color:#D4AF37;
+                font-size:11px;
+                font-weight:800;
+                letter-spacing:1px;
+                margin-top:30px;
+                margin-bottom:18px;
+            ">
+
+                CONTACT INFORMATION
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Address
+                </label>
+
+                {{ form.address }}
+
+                {% if form.address.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.address.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- NOTES -->
+
+            <div class="form-group"
+                 style="margin-top:20px;">
+
+                <label>
+                    Notes
+                </label>
+
+                {{ form.notes }}
+
+                {% if form.notes.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.notes.errors|striptags }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div style="
+                margin-top:30px;
+                padding-top:20px;
+                border-top:1px solid #E5E9EF;
+                display:flex;
+                justify-content:flex-end;
+                gap:10px;
+            ">
+
+                <a href="{% url 'technician_list' %}"
+                   class="btn"
+                   style="
+                   background:#EEF1F4;
+                   color:#142B4A;
+                   ">
+
+                    Cancel
+
+                </a>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-gold">
+
+                    {% if "Edit" in title %}
+                        Save Changes
+                    {% else %}
+                        Save Technician
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

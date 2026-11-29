@@ -1,0 +1,769 @@
+{% extends "base.html" %}
+
+{% block title %}
+Payments | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Payments
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+
+    <h2 style="
+        color:#142B4A;
+        margin-bottom:5px;
+    ">
+        Payments
+    </h2>
+
+    <p style="
+        color:#7A8793;
+        font-size:13px;
+    ">
+        Manage customer payments and payment records
+    </p>
+
+</div>
+
+
+<!-- =========================================================
+     SUMMARY
+========================================================= -->
+
+<div style="
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+    margin-bottom:20px;
+">
+
+    <!-- TOTAL RECORDS -->
+
+    <div class="card" style="padding:20px;">
+
+        <small style="
+            color:#7A8793;
+            font-size:11px;
+            font-weight:700;
+            letter-spacing:.5px;
+        ">
+            PAYMENT RECORDS
+        </small>
+
+        <h1 style="
+            color:#142B4A;
+            margin:8px 0 0;
+        ">
+            {{ payments|length }}
+        </h1>
+
+    </div>
+
+
+    <!-- TOTAL AMOUNT -->
+
+    <div class="card" style="padding:20px;">
+
+        <small style="
+            color:#7A8793;
+            font-size:11px;
+            font-weight:700;
+            letter-spacing:.5px;
+        ">
+            TOTAL AMOUNT
+        </small>
+
+        <h1 style="
+            color:#2E7D42;
+            margin:8px 0 0;
+        ">
+            ${{ total_amount|floatformat:2 }}
+        </h1>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     PAYMENT CARD
+========================================================= -->
+
+<div class="card">
+
+    <!-- HEADER -->
+
+    <div class="card-header">
+
+        <div>
+
+            <h3>
+                Payment Records
+            </h3>
+
+            <p style="
+                font-size:12px;
+                color:#7A8793;
+                margin-top:4px;
+            ">
+                View and manage payment transactions
+            </p>
+
+        </div>
+
+
+        <!-- ADD PAYMENT -->
+
+        {% if can_create %}
+
+            <a
+                href="{% url 'payment_create' %}"
+                class="btn btn-gold"
+                style="
+                    text-decoration:none;
+                    white-space:nowrap;
+                "
+            >
+                + Add Payment
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         FILTERS
+    ====================================================== -->
+
+    <div style="
+        padding:20px;
+        border-bottom:1px solid #E5E9EF;
+    ">
+
+        <form method="get">
+
+            <div style="
+                display:grid;
+                grid-template-columns:2fr 1fr 1fr auto auto;
+                gap:10px;
+                align-items:end;
+            ">
+
+
+                <!-- SEARCH -->
+
+                <div class="form-group">
+
+                    <label>
+                        Search
+                    </label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ search }}"
+                        class="form-control"
+                        placeholder="Payment ID, customer, ticket or reference..."
+                    >
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="form-group">
+
+                    <label>
+                        Status
+                    </label>
+
+                    <select
+                        name="status"
+                        class="form-control"
+                    >
+
+                        <option value="">
+                            All Status
+                        </option>
+
+                        <option
+                            value="paid"
+                            {% if status == "paid" %}
+                                selected
+                            {% endif %}
+                        >
+                            Paid
+                        </option>
+
+                        <option
+                            value="partial"
+                            {% if status == "partial" %}
+                                selected
+                            {% endif %}
+                        >
+                            Partially Paid
+                        </option>
+
+                        <option
+                            value="refunded"
+                            {% if status == "refunded" %}
+                                selected
+                            {% endif %}
+                        >
+                            Refunded
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- PAYMENT METHOD -->
+
+                <div class="form-group">
+
+                    <label>
+                        Payment Method
+                    </label>
+
+                    <select
+                        name="payment_method"
+                        class="form-control"
+                    >
+
+                        <option value="">
+                            All Methods
+                        </option>
+
+                        <option
+                            value="cash"
+                            {% if payment_method == "cash" %}
+                                selected
+                            {% endif %}
+                        >
+                            Cash
+                        </option>
+
+                        <option
+                            value="ZAAD"
+                            {% if payment_method == "ZAAD" %}
+                                selected
+                            {% endif %}
+                        >
+                            ZAAD
+                        </option>
+
+                        <option
+                            value="EDAHAB"
+                            {% if payment_method == "EDAHAB" %}
+                                selected
+                            {% endif %}
+                        >
+                            EDAHAB
+                        </option>
+
+                        <option
+                            value="card"
+                            {% if payment_method == "card" %}
+                                selected
+                            {% endif %}
+                        >
+                            Card
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- FILTER -->
+
+                <button
+                    type="submit"
+                    class="btn btn-gold"
+                >
+                    Filter
+                </button>
+
+
+                <!-- CLEAR -->
+
+                {% if search or status or payment_method %}
+
+                    <a
+                        href="{% url 'payment_list' %}"
+                        class="btn"
+                        style="
+                            background:#EEF1F4;
+                            color:#142B4A;
+                            text-decoration:none;
+                        "
+                    >
+                        Clear
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =====================================================
+         TABLE
+    ====================================================== -->
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Payment ID
+                    </th>
+
+                    <th>
+                        Customer
+                    </th>
+
+                    <th>
+                        Ticket
+                    </th>
+
+                    <th>
+                        Amount
+                    </th>
+
+                    <th>
+                        Method
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Date
+                    </th>
+
+                    <th>
+                        Actions
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for payment in payments %}
+
+                    <tr>
+
+
+                        <!-- PAYMENT ID -->
+
+                        <td>
+
+                            <strong style="
+                                color:#D4AF37;
+                            ">
+
+                                {{ payment.payment_id }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- CUSTOMER -->
+
+                        <td>
+
+                            <strong style="
+                                color:#142B4A;
+                            ">
+
+                                {{ payment.customer.full_name }}
+
+                            </strong>
+
+                            {% if payment.customer.phone %}
+
+                                <small style="
+                                    display:block;
+                                    color:#7A8793;
+                                    font-size:11px;
+                                    margin-top:3px;
+                                ">
+
+                                    {{ payment.customer.phone }}
+
+                                </small>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- TICKET -->
+
+                        <td>
+
+                            {% if payment.ticket %}
+
+                                <a
+                                    href="{% url 'ticket_detail' payment.ticket.pk %}"
+                                    style="
+                                        color:#142B4A;
+                                        text-decoration:none;
+                                        font-weight:600;
+                                    "
+                                >
+
+                                    {{ payment.ticket.ticket_id }}
+
+                                </a>
+
+                            {% else %}
+
+                                <span style="color:#7A8793;">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- AMOUNT -->
+
+                        <td>
+
+                            <strong style="
+                                color:#2E7D42;
+                            ">
+
+                                ${{ payment.amount|floatformat:2 }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- METHOD -->
+
+                        <td>
+
+                            <span
+                                class="badge"
+                                style="
+                                    background:#EEF1F4;
+                                    color:#142B4A;
+                                "
+                            >
+
+                                {{ payment.get_payment_method_display }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            {% if payment.status == "paid" %}
+
+                                <span class="badge badge-green">
+                                    PAID
+                                </span>
+
+
+                            {% elif payment.status == "partial" %}
+
+                                <span
+                                    class="badge"
+                                    style="
+                                        background:#FFF3CD;
+                                        color:#856404;
+                                    "
+                                >
+                                    PARTIALLY PAID
+                                </span>
+
+
+                            {% elif payment.status == "refunded" %}
+
+                                <span
+                                    class="badge"
+                                    style="
+                                        background:#FDE8E8;
+                                        color:#A63D40;
+                                    "
+                                >
+                                    REFUNDED
+                                </span>
+
+
+                            {% else %}
+
+                                <span class="badge badge-gray">
+                                    {{ payment.get_status_display|upper }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- DATE -->
+
+                        <td>
+
+                            {% if payment.payment_date %}
+
+                                <span style="
+                                    color:#142B4A;
+                                    font-size:12px;
+                                ">
+
+                                    {{ payment.payment_date|date:"d M Y" }}
+
+                                </span>
+
+                                <small style="
+                                    display:block;
+                                    color:#7A8793;
+                                    font-size:11px;
+                                ">
+
+                                    {{ payment.payment_date|date:"H:i" }}
+
+                                </small>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <div style="
+                                display:flex;
+                                align-items:center;
+                                gap:8px;
+                                white-space:nowrap;
+                            ">
+
+
+                                <!-- VIEW -->
+
+                                <a
+                                    href="{% url 'payment_detail' payment.pk %}"
+                                    style="
+                                        color:#142B4A;
+                                        text-decoration:none;
+                                        font-weight:600;
+                                        font-size:12px;
+                                    "
+                                >
+                                    View
+                                </a>
+
+
+                                <!-- RECEIPT -->
+
+                                <a
+                                    href="{% url 'payment_receipt' payment.pk %}"
+                                    style="
+                                        color:#2E7D42;
+                                        text-decoration:none;
+                                        font-weight:600;
+                                        font-size:12px;
+                                    "
+                                >
+                                    Receipt
+                                </a>
+
+
+                                <!-- EDIT -->
+
+                                {% if can_edit %}
+
+                                    <a
+                                        href="{% url 'payment_update' payment.pk %}"
+                                        style="
+                                            color:#D4AF37;
+                                            text-decoration:none;
+                                            font-weight:600;
+                                            font-size:12px;
+                                        "
+                                    >
+                                        Edit
+                                    </a>
+
+                                {% endif %}
+
+
+                                <!-- DELETE -->
+
+                                {% if can_delete %}
+
+                                    <a
+                                        href="{% url 'payment_delete' payment.pk %}"
+                                        style="
+                                            color:#A63D40;
+                                            text-decoration:none;
+                                            font-weight:600;
+                                            font-size:12px;
+                                        "
+                                    >
+                                        Delete
+                                    </a>
+
+                                {% endif %}
+
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                {% empty %}
+
+
+                    <!-- =================================================
+                         EMPTY
+                    ================================================== -->
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            style="
+                                text-align:center;
+                                padding:55px 20px;
+                                color:#7A8793;
+                            "
+                        >
+
+                            <div style="
+                                font-size:38px;
+                                margin-bottom:12px;
+                            ">
+                                💳
+                            </div>
+
+
+                            <strong style="
+                                display:block;
+                                color:#142B4A;
+                                font-size:15px;
+                            ">
+
+                                No Payment Records
+
+                            </strong>
+
+
+                            <p style="
+                                font-size:12px;
+                                margin-top:6px;
+                            ">
+
+                                No payments have been recorded yet.
+
+                            </p>
+
+
+                            {% if can_create %}
+
+                                <div style="
+                                    margin-top:18px;
+                                ">
+
+                                    <a
+                                        href="{% url 'payment_create' %}"
+                                        class="btn btn-gold"
+                                    >
+                                        + Record First Payment
+                                    </a>
+
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+</div>
+
+
+<!-- =========================================================
+     RESPONSIVE DESIGN
+========================================================= -->
+
+<style>
+
+@media (max-width: 1000px) {
+
+    .card-header {
+        flex-wrap:wrap;
+        gap:12px;
+    }
+
+}
+
+
+@media (max-width: 850px) {
+
+    form > div[style*="grid-template-columns:2fr 1fr 1fr auto auto"] {
+        grid-template-columns:1fr 1fr !important;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    form > div[style*="grid-template-columns:2fr 1fr 1fr auto auto"] {
+        grid-template-columns:1fr !important;
+    }
+
+}
+
+</style>
+
+
+{% endblock %}

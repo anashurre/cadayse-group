@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+
+{% block title %}
+Payment {{ payment.payment_id }} | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Payment Details
+{% endblock %}
+
+{% block content %}
+
+<div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+">
+
+    <div>
+
+        <h2 style="
+            color:#142B4A;
+            margin:0;
+        ">
+            Payment Details
+        </h2>
+
+        <p style="
+            color:#7A8793;
+            font-size:13px;
+            margin-top:5px;
+        ">
+            Faahfaahinta lacag-bixinta
+        </p>
+
+    </div>
+
+
+    <div style="
+        display:flex;
+        gap:10px;
+    ">
+
+        <a
+            href="{% url 'payment_receipt' payment.pk %}"
+            class="btn btn-gold"
+            style="text-decoration:none;"
+        >
+            🧾 Print Receipt
+        </a>
+
+        {% if can_edit %}
+        <a
+            href="{% url 'payment_update' payment.pk %}"
+            class="btn btn-gold"
+            style="text-decoration:none;"
+        >
+            ✏️ Edit
+        </a>
+        {% endif %}
+
+        <a
+            href="{% url 'payment_list' %}"
+            class="btn"
+            style="
+            background:#EEF1F4;
+            color:#142B4A;
+            text-decoration:none;
+            "
+        >
+            ← Back
+        </a>
+
+    </div>
+
+</div>
+
+
+{% if delete_confirm and can_delete %}
+
+<div style="
+    background:#FDECEC;
+    border:1px solid #F3CACA;
+    padding:20px;
+    border-radius:8px;
+    margin-bottom:20px;
+">
+
+    <h3 style="
+        color:#A63D40;
+        margin-top:0;
+    ">
+        Delete Payment?
+    </h3>
+
+    <p style="
+        color:#6B737C;
+        font-size:13px;
+    ">
+        Ma hubtaa inaad tirtirayso
+        <strong>{{ payment.payment_id }}</strong>?
+        Tallaabadan lama soo celin karo.
+    </p>
+
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="btn"
+            style="
+            background:#A63D40;
+            color:white;
+            border:none;
+            cursor:pointer;
+            "
+        >
+            Yes, Delete Payment
+        </button>
+
+
+        <a
+            href="{% url 'payment_detail' payment.pk %}"
+            class="btn"
+            style="
+            background:#EEF1F4;
+            color:#142B4A;
+            text-decoration:none;
+            margin-left:8px;
+            "
+        >
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+
+<div style="
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+">
+
+
+    <!-- PAYMENT INFORMATION -->
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <div>
+
+                <h3>
+                    Payment Information
+                </h3>
+
+                <p style="
+                    color:#7A8793;
+                    font-size:12px;
+                    margin-top:4px;
+                ">
+                    Payment transaction details
+                </p>
+
+            </div>
+
+
+            {% if payment.status == "paid" %}
+
+                <span class="badge badge-green">
+                    PAID
+                </span>
+
+            {% elif payment.status == "partial" %}
+
+                <span
+                    class="badge"
+                    style="
+                    background:#FFF3CD;
+                    color:#856404;
+                    "
+                >
+                    PARTIAL
+                </span>
+
+            {% elif payment.status == "refunded" %}
+
+                <span
+                    class="badge"
+                    style="
+                    background:#FDECEC;
+                    color:#A63D40;
+                    "
+                >
+                    REFUNDED
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <div style="
+            padding:25px;
+        ">
+
+
+            <!-- PAYMENT ID -->
+
+            <div style="
+                margin-bottom:22px;
+            ">
+
+                <small style="
+                    color:#7A8793;
+                    font-size:10px;
+                    font-weight:700;
+                ">
+                    PAYMENT ID
+                </small>
+
+                <div style="
+                    color:#C4A52C;
+                    font-size:20px;
+                    font-weight:800;
+                    margin-top:5px;
+                ">
+                    {{ payment.payment_id }}
+                </div>
+
+            </div>
+
+
+            <!-- AMOUNT -->
+
+            <div style="
+                background:#F8F9FB;
+                padding:20px;
+                border-radius:8px;
+                margin-bottom:22px;
+            ">
+
+                <small style="
+                    color:#7A8793;
+                    font-size:10px;
+                    font-weight:700;
+                ">
+                    AMOUNT PAID
+                </small>
+
+                <div style="
+                    color:#142B4A;
+                    font-size:30px;
+                    font-weight:800;
+                    margin-top:5px;
+                ">
+                    ${{ payment.amount|floatformat:2 }}
+                </div>
+
+            </div>
+
+
+            <!-- DETAILS -->
+
+            <div style="
+                display:grid;
+                grid-template-columns:1fr 1fr;
+                gap:20px;
+            ">
+
+
+                <div>
+
+                    <small style="color:#7A8793;">
+                        PAYMENT METHOD
+                    </small>
+
+                    <p style="
+                        color:#142B4A;
+                        font-weight:700;
+                    ">
+                        {{ payment.get_payment_method_display }}
+                    </p>
+
+                </div>
+
+
+                <div>
+
+                    <small style="color:#7A8793;">
+                        PAYMENT STATUS
+                    </small>
+
+                    <p style="
+                        color:#142B4A;
+                        font-weight:700;
+                    ">
+                        {{ payment.get_status_display }}
+                    </p>
+
+                </div>
+
+
+                <div>
+
+                    <small style="color:#7A8793;">
+                        PAYMENT DATE
+                    </small>
+
+                    <p style="
+                        color:#142B4A;
+                        font-weight:700;
+                    ">
+                        {{ payment.payment_date|date:"d M Y, h:i A" }}
+                    </p>
+
+                </div>
+
+
+                <div>
+
+                    <small style="color:#7A8793;">
+                        REFERENCE
+                    </small>
+
+                    <p style="
+                        color:#142B4A;
+                        font-weight:700;
+                    ">
+
+                        {% if payment.reference %}
+                            {{ payment.reference }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            {% if payment.notes %}
+
+            <div style="
+                margin-top:20px;
+                padding-top:20px;
+                border-top:1px solid #E5E9EF;
+            ">
+
+                <small style="
+                    color:#7A8793;
+                ">
+                    NOTES
+                </small>
+
+                <p style="
+                    color:#526173;
+                    font-size:13px;
+                    line-height:1.6;
+                ">
+                    {{ payment.notes }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- CUSTOMER / TICKET -->
+
+    <div>
+
+
+        <!-- CUSTOMER -->
+
+        <div class="card"
+             style="margin-bottom:20px;">
+
+            <div class="card-header">
+
+                <h3>
+                    Customer
+                </h3>
+
+            </div>
+
+            <div style="
+                padding:20px;
+            ">
+
+                <div style="
+                    font-size:16px;
+                    font-weight:800;
+                    color:#142B4A;
+                ">
+                    {{ payment.customer.full_name }}
+                </div>
+
+                <div style="
+                    color:#7A8793;
+                    font-size:12px;
+                    margin-top:8px;
+                ">
+                    {{ payment.customer.phone }}
+                </div>
+
+
+                <a
+                    href="{% url 'customer_detail' payment.customer.pk %}"
+                    style="
+                    display:inline-block;
+                    margin-top:15px;
+                    color:#C4A52C;
+                    font-size:12px;
+                    font-weight:700;
+                    text-decoration:none;
+                    "
+                >
+                    View Customer →
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- SERVICE TICKET -->
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <h3>
+                    Service Ticket
+                </h3>
+
+            </div>
+
+            <div style="
+                padding:20px;
+            ">
+
+                <div style="
+                    color:#C4A52C;
+                    font-size:16px;
+                    font-weight:800;
+                ">
+                    {{ payment.ticket.ticket_id }}
+                </div>
+
+
+                <div style="
+                    color:#142B4A;
+                    font-size:13px;
+                    font-weight:700;
+                    margin-top:10px;
+                ">
+                    {{ payment.ticket.service_category.name }}
+                </div>
+
+
+                <div style="
+                    color:#7A8793;
+                    font-size:12px;
+                    margin-top:6px;
+                ">
+
+                    {{ payment.ticket.property.property_name }}
+
+                </div>
+
+
+                {% if payment.ticket.technician %}
+
+                <div style="
+                    color:#7A8793;
+                    font-size:12px;
+                    margin-top:6px;
+                ">
+
+                    Technician:
+                    <strong>
+                        {{ payment.ticket.technician.full_name }}
+                    </strong>
+
+                </div>
+
+                {% endif %}
+
+
+                <a
+                    href="{% url 'ticket_detail' payment.ticket.pk %}"
+                    style="
+                    display:inline-block;
+                    margin-top:15px;
+                    color:#C4A52C;
+                    font-size:12px;
+                    font-weight:700;
+                    text-decoration:none;
+                    "
+                >
+                    View Ticket →
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}
+Notifications | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Notifications
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+
+    <h2 style="
+        color:#142B4A;
+        margin-bottom:5px;
+    ">
+        Notifications
+    </h2>
+
+    <p style="
+        color:#7A8793;
+        font-size:13px;
+    ">
+        Important system alerts and notifications
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-header">
+
+        <div>
+
+            <h3>
+                Notifications
+            </h3>
+
+            <p style="
+                font-size:12px;
+                color:#7A8793;
+                margin-top:4px;
+            ">
+
+                {% if unread_count %}
+                    {{ unread_count }} unread notification{{ unread_count|pluralize }}
+                {% else %}
+                    All notifications are read
+                {% endif %}
+
+            </p>
+
+        </div>
+
+
+        {% if unread_count %}
+
+            <form
+                method="post"
+                action="{% url 'notification_mark_all_read' %}"
+                style="margin:0;"
+            >
+
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="btn btn-gold"
+                >
+                    ✓ Mark All as Read
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+
+    <div>
+
+        {% for notification in notifications %}
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                gap:20px;
+                padding:20px;
+                border-bottom:1px solid #E5E9EF;
+
+                {% if not notification.is_read %}
+                    background:#FFFDF5;
+                {% endif %}
+            ">
+
+
+                <!-- ICON -->
+
+                <div style="
+                    width:45px;
+                    min-width:45px;
+                    height:45px;
+                    border-radius:50%;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    font-size:20px;
+
+                    {% if notification.priority == 'critical' %}
+                        background:#FDE8E8;
+                    {% elif notification.priority == 'high' %}
+                        background:#FFF3CD;
+                    {% elif notification.notification_type == 'payment' %}
+                        background:#E8F5E9;
+                    {% else %}
+                        background:#EEF1F4;
+                    {% endif %}
+                ">
+
+                    {% if notification.notification_type == "emergency" %}
+                        🔴
+                    {% elif notification.notification_type == "high_priority" %}
+                        🟠
+                    {% elif notification.notification_type == "payment" %}
+                        💰
+                    {% elif notification.notification_type == "membership" %}
+                        🎫
+                    {% elif notification.notification_type == "completed" %}
+                        ✅
+                    {% elif notification.notification_type == "sms" %}
+                        📱
+                    {% else %}
+                        🔔
+                    {% endif %}
+
+                </div>
+
+
+                <!-- CONTENT -->
+
+                <div style="flex:1;">
+
+                    <div style="
+                        display:flex;
+                        align-items:center;
+                        gap:8px;
+                        flex-wrap:wrap;
+                    ">
+
+                        <strong style="
+                            color:#142B4A;
+                            font-size:14px;
+                        ">
+                            {{ notification.title }}
+                        </strong>
+
+
+                        {% if not notification.is_read %}
+
+                            <span
+                                class="badge badge-green"
+                                style="font-size:9px;"
+                            >
+                                NEW
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <p style="
+                        color:#5F6368;
+                        font-size:13px;
+                        margin-top:6px;
+                        line-height:1.5;
+                    ">
+                        {{ notification.message }}
+                    </p>
+
+
+                    <small style="
+                        color:#9AA3AD;
+                        display:block;
+                        margin-top:7px;
+                    ">
+                        {{ notification.created_at|date:"d M Y H:i" }}
+                    </small>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    gap:8px;
+                    flex-wrap:wrap;
+                ">
+
+                    {% if not notification.is_read %}
+
+                        <a
+                            href="{% url 'notification_read' notification.pk %}"
+                            class="btn btn-gold"
+                            style="
+                                text-decoration:none;
+                                font-size:11px;
+                            "
+                        >
+                            View
+                        </a>
+
+                    {% elif notification.link %}
+
+                        <a
+                            href="{{ notification.link }}"
+                            class="btn"
+                            style="
+                                background:#EEF1F4;
+                                color:#142B4A;
+                                text-decoration:none;
+                                font-size:11px;
+                            "
+                        >
+                            Open
+                        </a>
+
+                    {% endif %}
+
+
+                    <form
+                        method="post"
+                        action="{% url 'notification_delete' notification.pk %}"
+                        style="margin:0;"
+                    >
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="btn"
+                            style="
+                                background:#FDE8E8;
+                                color:#A63D40;
+                                border:none;
+                                cursor:pointer;
+                                font-size:11px;
+                            "
+                        >
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+        {% empty %}
+
+            <div style="
+                text-align:center;
+                padding:65px 20px;
+                color:#7A8793;
+            ">
+
+                <div style="
+                    font-size:40px;
+                    margin-bottom:12px;
+                ">
+                    🔔
+                </div>
+
+                <strong style="
+                    display:block;
+                    color:#142B4A;
+                    font-size:15px;
+                ">
+                    No Notifications
+                </strong>
+
+                <p style="
+                    font-size:12px;
+                    margin-top:6px;
+                ">
+                    You don't have any notifications yet.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+@media (max-width:700px) {
+
+    .card-header {
+        flex-direction:column;
+        align-items:flex-start !important;
+    }
+
+    .card-header form {
+        width:100%;
+    }
+
+    .card-header form button {
+        width:100%;
+    }
+
+}
+
+</style>
+
+{% endblock %}

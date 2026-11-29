@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ property.property_name }} | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Property Details
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:20px;">
+
+    <a href="{% url 'property_list' %}"
+       style="
+       text-decoration:none;
+       color:#7A8793;
+       font-size:13px;
+       ">
+        ← Back to Properties
+    </a>
+
+</div>
+
+
+<div class="card">
+
+    <div style="
+        padding:25px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    ">
+
+        <div>
+
+            <span style="
+                color:#D4AF37;
+                font-size:12px;
+                font-weight:700;
+            ">
+                {{ property.property_id }}
+            </span>
+
+            <h2 style="
+                color:#142B4A;
+                margin-top:6px;
+            ">
+                {{ property.property_name }}
+            </h2>
+
+            <p style="
+                color:#7A8793;
+                margin-top:5px;
+            ">
+                {{ property.get_property_type_display }}
+            </p>
+
+        </div>
+
+
+        <a href="{% url 'property_update' property.pk %}"
+           class="btn btn-gold">
+
+            Edit Property
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<div style="
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+    margin-top:20px;
+">
+
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h3>Property Information</h3>
+
+        </div>
+
+        <div style="padding:25px;">
+
+            <p>
+                <strong>Owner / Customer:</strong>
+                <a href="{% url 'customer_detail' property.customer.pk %}"
+                   style="color:#D4AF37;">
+                    {{ property.customer.full_name }}
+                </a>
+            </p>
+
+            <p style="margin-top:15px;">
+                <strong>Type:</strong>
+                {{ property.get_property_type_display }}
+            </p>
+
+            <p style="margin-top:15px;">
+                <strong>Area:</strong>
+                {{ property.area|default:"—" }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h3>Location</h3>
+
+        </div>
+
+        <div style="padding:25px;">
+
+            <p style="line-height:1.7;">
+                {{ property.address }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<div class="card" style="margin-top:20px;">
+
+    <div class="card-header">
+
+        <h3>Description</h3>
+
+    </div>
+
+    <div style="
+        padding:25px;
+        color:#5F6B76;
+        line-height:1.7;
+    ">
+
+        {{ property.description|default:"No description available." }}
+
+    </div>
+
+</div>
+
+{% endblock %}

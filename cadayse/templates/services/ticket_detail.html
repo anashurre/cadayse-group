@@ -1,0 +1,748 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ ticket.ticket_id }} | Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+Service Ticket
+{% endblock %}
+
+{% block content %}
+
+<div class="action-bar no-print">
+
+    <a href="{% url 'ticket_list' %}"
+       class="back-link">
+        ← Back to Service Tickets
+    </a>
+
+    <div class="action-buttons">
+
+        <button type="button"
+                class="btn btn-gold"
+                onclick="window.print()">
+            🖨️ Print Ticket
+        </button>
+
+        <a href="{% url 'ticket_update' ticket.pk %}"
+           class="btn"
+           style="background:#EEF1F4;color:#142B4A;">
+            Edit
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- PRINT HEADER -->
+
+<div class="print-header">
+
+    <div class="print-logo">
+        C
+    </div>
+
+    <h1>CADAYSE GROUP</h1>
+
+    <p>Home & Property Services</p>
+
+    <div class="print-title">
+        SERVICE TICKET
+    </div>
+
+    <strong>
+        {{ ticket.ticket_id }}
+    </strong>
+
+</div>
+
+
+<!-- TICKET HEADER -->
+
+<div class="card print-card">
+
+    <div class="card-header">
+
+        <div>
+
+            <div class="ticket-title-row">
+
+                <h2>
+                    {{ ticket.ticket_id }}
+                </h2>
+
+
+                {% if ticket.status == "completed" %}
+
+                    <span class="badge badge-green">
+                        COMPLETED
+                    </span>
+
+                {% elif ticket.status == "in_progress" %}
+
+                    <span class="badge ticket-progress">
+                        IN PROGRESS
+                    </span>
+
+                {% elif ticket.status == "cancelled" %}
+
+                    <span class="badge ticket-cancelled">
+                        CANCELLED
+                    </span>
+
+                {% elif ticket.status == "assigned" %}
+
+                    <span class="badge ticket-assigned">
+                        ASSIGNED
+                    </span>
+
+                {% elif ticket.status == "scheduled" %}
+
+                    <span class="badge ticket-scheduled">
+                        SCHEDULED
+                    </span>
+
+                {% else %}
+
+                    <span class="badge badge-gray">
+                        NEW
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <p class="created-text">
+
+                Created
+                {{ ticket.created_at|date:"d M Y, h:i A" }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="ticket-body">
+
+
+        <!-- CUSTOMER & PROPERTY -->
+
+        <div class="section-title">
+            CUSTOMER & PROPERTY
+        </div>
+
+
+        <div class="detail-grid">
+
+            <div class="detail-box">
+
+                <small>
+                    CUSTOMER
+                </small>
+
+                <strong>
+                    {{ ticket.customer.full_name }}
+                </strong>
+
+                <span>
+                    {{ ticket.customer.phone }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <small>
+                    PROPERTY
+                </small>
+
+                <strong>
+                    {{ ticket.property.property_name }}
+                </strong>
+
+                <span>
+                    {{ ticket.property.area|default:"No area specified" }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- SERVICE DETAILS -->
+
+        <div class="section-title section-gap">
+            SERVICE DETAILS
+        </div>
+
+
+        <div class="detail-grid">
+
+
+            <div class="detail-box">
+
+                <small>
+                    SERVICE CATEGORY
+                </small>
+
+                <strong>
+                    {{ ticket.service_category.name }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <small>
+                    ASSIGNED TECHNICIAN
+                </small>
+
+                {% if ticket.technician %}
+
+                    <strong>
+                        {{ ticket.technician.full_name }}
+                    </strong>
+
+                    <span>
+                        {{ ticket.technician.technician_id }}
+                        ·
+                        {{ ticket.technician.get_specialization_display }}
+                    </span>
+
+                {% else %}
+
+                    <span>
+                        No technician assigned
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <small>
+                    PRIORITY
+                </small>
+
+                {% if ticket.priority == "emergency" %}
+
+                    <span class="badge ticket-cancelled">
+                        EMERGENCY
+                    </span>
+
+                {% elif ticket.priority == "high" %}
+
+                    <span class="badge ticket-assigned">
+                        HIGH
+                    </span>
+
+                {% elif ticket.priority == "normal" %}
+
+                    <span class="badge ticket-progress">
+                        NORMAL
+                    </span>
+
+                {% else %}
+
+                    <span class="badge badge-gray">
+                        LOW
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <small>
+                    STATUS
+                </small>
+
+                <strong>
+                    {{ ticket.get_status_display }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box full">
+
+                <small>
+                    PROBLEM / SERVICE REQUEST
+                </small>
+
+                <div class="description">
+                    {{ ticket.problem_description|linebreaks }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SCHEDULE -->
+
+        <div class="section-title section-gap">
+            SCHEDULE
+        </div>
+
+
+        <div class="detail-grid">
+
+            <div class="detail-box">
+
+                <small>
+                    DATE
+                </small>
+
+                <strong>
+
+                    {% if ticket.scheduled_date %}
+                        {{ ticket.scheduled_date|date:"d M Y" }}
+                    {% else %}
+                        Not scheduled
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <small>
+                    TIME
+                </small>
+
+                <strong>
+
+                    {% if ticket.scheduled_time %}
+                        {{ ticket.scheduled_time|time:"h:i A" }}
+                    {% else %}
+                        Not scheduled
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- COST -->
+
+        <div class="section-title section-gap">
+            COST & PAYMENT
+        </div>
+
+
+        <div class="detail-grid">
+
+
+            <div class="detail-box">
+
+                <small>
+                    LABOR FEE
+                </small>
+
+                <strong>
+                    ${{ ticket.labor_fee|floatformat:2 }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <small>
+                    MATERIALS
+                </small>
+
+                <strong>
+                    ${{ ticket.materials_cost|floatformat:2 }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box total-box">
+
+                <small>
+                    TOTAL
+                </small>
+
+                <strong>
+                    ${{ ticket.total_cost|floatformat:2 }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <small>
+                    PAYMENT STATUS
+                </small>
+
+                {% if ticket.payment_status == "paid" %}
+
+                    <span class="badge badge-green">
+                        PAID
+                    </span>
+
+                {% elif ticket.payment_status == "partial" %}
+
+                    <span class="badge ticket-assigned">
+                        PARTIALLY PAID
+                    </span>
+
+                {% else %}
+
+                    <span class="badge ticket-cancelled">
+                        UNPAID
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- NOTES -->
+
+        {% if ticket.notes %}
+
+        <div class="section-title section-gap">
+            NOTES
+        </div>
+
+        <div class="notes-box">
+            {{ ticket.notes|linebreaks }}
+        </div>
+
+        {% endif %}
+
+
+        <!-- CUSTOMER CONFIRMATION -->
+
+        <div class="confirmation-box">
+
+            <div>
+
+                <strong>
+                    Customer Confirmation
+                </strong>
+
+                <p>
+                    Customer has confirmed completion of service.
+                </p>
+
+            </div>
+
+
+            {% if ticket.customer_confirmation %}
+
+                <span class="badge badge-green">
+                    CONFIRMED
+                </span>
+
+            {% else %}
+
+                <span class="badge badge-gray">
+                    NOT CONFIRMED
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="print-footer">
+
+    Cadayse Group — Home & Property Services
+
+    <br>
+
+    Computer-generated service ticket
+
+</div>
+
+
+<style>
+
+.action-bar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.action-buttons {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.back-link {
+    color:#7A8793;
+    text-decoration:none;
+    font-size:13px;
+}
+
+.ticket-title-row {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.ticket-title-row h2 {
+    color:#142B4A;
+    margin:0;
+}
+
+.created-text {
+    color:#7A8793;
+    font-size:12px;
+    margin-top:6px;
+}
+
+.ticket-body {
+    padding:25px;
+}
+
+.section-title {
+    color:#D4AF37;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1px;
+    margin-bottom:18px;
+}
+
+.section-gap {
+    margin-top:30px;
+}
+
+.detail-grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+}
+
+.detail-box {
+    border:1px solid #E5E9EF;
+    border-radius:8px;
+    padding:18px;
+}
+
+.detail-box.full {
+    grid-column:1 / -1;
+}
+
+.detail-box small {
+    display:block;
+    color:#7A8793;
+    font-size:10px;
+    margin-bottom:7px;
+}
+
+.detail-box strong {
+    display:block;
+    color:#142B4A;
+    font-size:15px;
+}
+
+.detail-box span {
+    display:block;
+    color:#7A8793;
+    font-size:12px;
+    margin-top:6px;
+}
+
+.description {
+    color:#142B4A;
+    line-height:1.7;
+    font-size:13px;
+}
+
+.description p {
+    margin:0;
+}
+
+.total-box {
+    border:2px solid #D4AF37;
+    background:#FFFDF5;
+}
+
+.total-box strong {
+    font-size:21px;
+}
+
+.notes-box {
+    background:#F7F8FA;
+    border-radius:8px;
+    padding:18px;
+    color:#142B4A;
+    line-height:1.7;
+}
+
+.confirmation-box {
+    margin-top:30px;
+    padding:18px;
+    border-radius:8px;
+    background:#F7F8FA;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+
+.confirmation-box strong {
+    color:#142B4A;
+}
+
+.confirmation-box p {
+    color:#7A8793;
+    font-size:11px;
+    margin:4px 0 0;
+}
+
+.ticket-progress {
+    background:#E8F0F8;
+    color:#315B7D;
+}
+
+.ticket-cancelled {
+    background:#FDECEC;
+    color:#A63D40;
+}
+
+.ticket-assigned {
+    background:#FFF3CD;
+    color:#856404;
+}
+
+.ticket-scheduled {
+    background:#EDE7F6;
+    color:#6A4C93;
+}
+
+.print-header,
+.print-footer {
+    display:none;
+}
+
+@media(max-width:700px) {
+
+    .detail-grid {
+        grid-template-columns:1fr;
+    }
+
+    .detail-box.full {
+        grid-column:auto;
+    }
+
+}
+
+
+@media print {
+
+    @page {
+        size:A4;
+        margin:15mm;
+    }
+
+    body {
+        background:white !important;
+    }
+
+    .no-print,
+    .sidebar,
+    .topbar {
+        display:none !important;
+    }
+
+    .main {
+        margin-left:0 !important;
+        width:100% !important;
+    }
+
+    .content {
+        padding:0 !important;
+    }
+
+    .print-header {
+        display:block;
+        text-align:center;
+        border-bottom:2px solid #D4AF37;
+        padding-bottom:15px;
+        margin-bottom:20px;
+    }
+
+    .print-logo {
+        width:45px;
+        height:45px;
+        margin:auto;
+        background:#142B4A;
+        color:#D4AF37;
+        border-radius:50%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:800;
+        font-size:20px;
+    }
+
+    .print-header h1 {
+        margin:8px 0 3px;
+        font-size:22px;
+    }
+
+    .print-header p {
+        margin:0;
+        color:#7A8793;
+        font-size:11px;
+    }
+
+    .print-title {
+        margin-top:12px;
+        font-weight:800;
+        color:#D4AF37;
+        font-size:14px;
+    }
+
+    .print-card {
+        box-shadow:none !important;
+        border:1px solid #ddd !important;
+    }
+
+    .print-footer {
+        display:block;
+        text-align:center;
+        border-top:1px solid #ddd;
+        margin-top:20px;
+        padding-top:12px;
+        color:#7A8793;
+        font-size:10px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

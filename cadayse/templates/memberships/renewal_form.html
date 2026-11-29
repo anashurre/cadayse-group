@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ title }} - Cadayse Group
+{% endblock %}
+
+{% block page_title %}
+{{ title }}
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+
+    <h2 style="
+        color:#142B4A;
+        margin-bottom:5px;
+    ">
+        {{ title }}
+    </h2>
+
+    <p style="
+        color:#7A8793;
+        font-size:13px;
+    ">
+        Renew existing customer membership
+    </p>
+
+</div>
+
+
+<!-- CURRENT MEMBERSHIP -->
+
+<div class="card" style="
+    margin-bottom:20px;
+    padding:20px;
+">
+
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(4,1fr);
+        gap:15px;
+    ">
+
+        <div>
+            <small style="color:#7A8793;">
+                MEMBERSHIP ID
+            </small>
+
+            <strong style="
+                display:block;
+                margin-top:5px;
+                color:#142B4A;
+            ">
+                {{ membership.membership_id }}
+            </strong>
+        </div>
+
+
+        <div>
+            <small style="color:#7A8793;">
+                CUSTOMER
+            </small>
+
+            <strong style="
+                display:block;
+                margin-top:5px;
+                color:#142B4A;
+            ">
+                {{ membership.customer.full_name }}
+            </strong>
+        </div>
+
+
+        <div>
+            <small style="color:#7A8793;">
+                CURRENT PLAN
+            </small>
+
+            <strong style="
+                display:block;
+                margin-top:5px;
+                color:#142B4A;
+            ">
+                {{ membership.plan.name }}
+            </strong>
+        </div>
+
+
+        <div>
+            <small style="color:#7A8793;">
+                CURRENT END DATE
+            </small>
+
+            <strong style="
+                display:block;
+                margin-top:5px;
+                color:#A63D40;
+            ">
+                {{ membership.end_date|date:"d M Y" }}
+            </strong>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RENEWAL FORM -->
+
+<div class="form-card">
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        {% if form.non_field_errors %}
+
+            <div style="
+                background:#FDE8E8;
+                color:#A63D40;
+                padding:12px;
+                border-radius:8px;
+                margin-bottom:20px;
+                font-size:13px;
+            ">
+                {{ form.non_field_errors }}
+            </div>
+
+        {% endif %}
+
+
+        <div class="form-grid">
+
+
+            <!-- NEW START DATE -->
+
+            <div class="form-group">
+
+                <label for="{{ form.new_start_date.id_for_label }}">
+                    New Start Date
+                </label>
+
+                {{ form.new_start_date }}
+
+                {% if form.new_start_date.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.new_start_date.errors }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- NEW END DATE -->
+
+            <div class="form-group">
+
+                <label for="{{ form.new_end_date.id_for_label }}">
+                    New End Date
+                </label>
+
+                {{ form.new_end_date }}
+
+                {% if form.new_end_date.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.new_end_date.errors }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- AMOUNT -->
+
+            <div class="form-group">
+
+                <label for="{{ form.amount.id_for_label }}">
+                    Renewal Amount
+                </label>
+
+                {{ form.amount }}
+
+                {% if form.amount.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.amount.errors }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- AMOUNT PAID -->
+
+            <div class="form-group">
+
+                <label for="{{ form.amount_paid.id_for_label }}">
+                    Amount Paid
+                </label>
+
+                {{ form.amount_paid }}
+
+                {% if form.amount_paid.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.amount_paid.errors }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- PAYMENT STATUS -->
+
+            <div class="form-group">
+
+                <label for="{{ form.payment_status.id_for_label }}">
+                    Payment Status
+                </label>
+
+                {{ form.payment_status }}
+
+                {% if form.payment_status.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.payment_status.errors }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+
+            <!-- NOTES -->
+
+            <div class="form-group full">
+
+                <label for="{{ form.notes.id_for_label }}">
+                    Notes
+                </label>
+
+                {{ form.notes }}
+
+                {% if form.notes.errors %}
+                    <small style="color:#A63D40;">
+                        {{ form.notes.errors }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+
+        <div style="
+            margin-top:25px;
+            padding-top:20px;
+            border-top:1px solid #E5E9EF;
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+        ">
+
+            <a
+                href="{% url 'membership_detail' membership.pk %}"
+                class="btn"
+                style="
+                    background:#EEF1F4;
+                    color:#142B4A;
+                "
+            >
+                Cancel
+            </a>
+
+
+            <button
+                type="submit"
+                class="btn btn-gold"
+            >
+                Renew Membership
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
